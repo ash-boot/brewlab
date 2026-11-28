@@ -1,4 +1,5 @@
 name: ci
+
 on:
   pull_request:
   push:
@@ -9,13 +10,16 @@ permissions:
 
 jobs:
   commits:
+    name: commits
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
       - uses: cargo-bins/cargo-binstall@main
-      - run: cargo binstall -y cocogitto
+      - name: Installer cocogitto
+        run: cargo binstall -y cocogitto
       - name: Titre de la PR (devient le message du commit sur main)
         env:
           TITLE: ${{ github.event.pull_request.title }}
@@ -24,12 +28,15 @@ jobs:
         run: cog check "origin/${{ github.base_ref }}..HEAD"
 
   secrets:
+    name: secrets
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }      # tout l'historique, pas seulement le dernier commit
+        with:
+          fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # job "rust" (fmt, clippy, tests, cargo deny, build firmware) : ajouté au jalon M0
+  # Job "rust" (fmt, clippy, tests, cargo deny, build firmware) : ajouté au jalon M0.
+  # À faire au jalon M0 : épingler chaque action par SHA de commit (Dependabot pour les mises à jour).
