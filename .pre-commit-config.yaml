@@ -11,3 +11,13 @@ repos:
         entry: cog verify --file
         language: system
         stages: [commit-msg]
+
+  - repo: local
+    hooks:
+    - id: no-push-main
+      name: Interdire le push direct sur main
+      entry: bash -c 'while read -r _ _ ref _; do [ "$ref" = "refs/heads/main" ] && { echo "Push direct sur main interdit, passe par une PR."; exit 1; }; done; exit 0'
+      language: system
+      stages: [pre-push]
+      pass_filenames: false
+      always_run: true
