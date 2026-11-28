@@ -1,0 +1,414 @@
+{
+  "beerjson": {
+    "version": 2.06,
+    "recipes": [
+      {
+        "name": "Sample Blonde Ale",
+        "type": "all grain",
+        "author": "Brewfather",
+        "batch_size": {
+          "unit": "l",
+          "value": 23
+        },
+        "efficiency": {
+          "brewhouse": {
+            "unit": "%",
+            "value": 72
+          }
+        },
+        "ingredients": {
+          "fermentable_additions": [
+            {
+              "name": "Pale Ale",
+              "type": "grain",
+              "amount": {
+                "unit": "kg",
+                "value": 2
+              },
+              "yield": {
+                "fine_grind": {
+                  "unit": "%",
+                  "value": 78.26
+                },
+                "potential": {
+                  "unit": "sg",
+                  "value": 1.036
+                }
+              },
+              "color": {
+                "unit": "SRM",
+                "value": 2.54
+              },
+              "grain_group": "base",
+              "origin": "Germany",
+              "producer": "BestMalz"
+            },
+            {
+              "name": "Pilsen",
+              "type": "grain",
+              "amount": {
+                "unit": "kg",
+                "value": 2
+              },
+              "yield": {
+                "fine_grind": {
+                  "unit": "%",
+                  "value": 78.26
+                },
+                "potential": {
+                  "unit": "sg",
+                  "value": 1.036
+                }
+              },
+              "color": {
+                "unit": "SRM",
+                "value": 1.52
+              },
+              "grain_group": "base",
+              "origin": "Germany",
+              "producer": "BestMalz"
+            },
+            {
+              "name": "Caramel Pils",
+              "type": "grain",
+              "amount": {
+                "unit": "kg",
+                "value": 0.57
+              },
+              "yield": {
+                "fine_grind": {
+                  "unit": "%",
+                  "value": 71.74
+                },
+                "potential": {
+                  "unit": "sg",
+                  "value": 1.033
+                }
+              },
+              "color": {
+                "unit": "SRM",
+                "value": 2.54
+              },
+              "grain_group": "caramel",
+              "origin": "Germany",
+              "producer": "BestMalz"
+            },
+            {
+              "name": "Pale Crystal Malt",
+              "type": "grain",
+              "amount": {
+                "unit": "kg",
+                "value": 0.1
+              },
+              "yield": {
+                "fine_grind": {
+                  "unit": "%",
+                  "value": 74.4
+                },
+                "potential": {
+                  "unit": "sg",
+                  "value": 1.0342
+                }
+              },
+              "color": {
+                "unit": "SRM",
+                "value": 38.07
+              },
+              "grain_group": "caramel",
+              "origin": "United Kingdom",
+              "producer": "Thomas Fawcett"
+            }
+          ],
+          "hop_additions": [
+            {
+              "name": "Summit",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 17
+              },
+              "amount": {
+                "unit": "g",
+                "value": 5
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 60
+                }
+              },
+              "form": "pellet",
+              "origin": "US"
+            },
+            {
+              "name": "Saaz",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 3.75
+              },
+              "amount": {
+                "unit": "g",
+                "value": 20
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 15
+                }
+              },
+              "form": "pellet",
+              "origin": "US"
+            },
+            {
+              "name": "Amarillo",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 9.2
+              },
+              "amount": {
+                "unit": "g",
+                "value": 5
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 15
+                }
+              },
+              "form": "pellet",
+              "origin": "US"
+            },
+            {
+              "name": "Saaz",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 3.75
+              },
+              "amount": {
+                "unit": "g",
+                "value": 20
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 20
+                }
+              },
+              "form": "pellet",
+              "origin": "US"
+            },
+            {
+              "name": "Amarillo",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 9.2
+              },
+              "amount": {
+                "unit": "g",
+                "value": 5
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 20
+                }
+              },
+              "form": "pellet",
+              "origin": "US"
+            },
+            {
+              "name": "Amarillo",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 9.2
+              },
+              "amount": {
+                "unit": "g",
+                "value": 20
+              },
+              "timing": {
+                "use": "add_to_fermentation",
+                "duration": {
+                  "unit": "day",
+                  "value": 7
+                }
+              },
+              "form": "pellet",
+              "origin": "US"
+            }
+          ],
+          "miscellaneous_additions": [
+            {
+              "name": "Servomyces",
+              "type": "other",
+              "amount": {
+                "unit": "g",
+                "value": 0.2
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 15
+                }
+              }
+            },
+            {
+              "name": "Whirlfloc",
+              "type": "fining",
+              "amount": {
+                "unit": "each",
+                "value": 0.5
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 15
+                }
+              }
+            }
+          ],
+          "culture_additions": [
+            {
+              "name": "Safale American",
+              "type": "ale",
+              "form": "dry",
+              "amount": {
+                "unit": "pkg",
+                "value": 1
+              },
+              "timing": {
+                "use": "add_to_fermentation"
+              },
+              "producer": "Fermentis",
+              "product_id": "US-05",
+              "attenuation": {
+                "unit": "%",
+                "value": 81
+              }
+            }
+          ],
+          "water_additions": [
+            {
+              "name": "Default - Default",
+              "amount": {
+                "unit": "l",
+                "value": 0
+              },
+              "calcium": {
+                "unit": "ppm",
+                "value": 18
+              },
+              "bicarbonate": {
+                "unit": "ppm",
+                "value": 43
+              },
+              "sulfate": {
+                "unit": "ppm",
+                "value": 8
+              },
+              "chloride": {
+                "unit": "ppm",
+                "value": 10
+              },
+              "sodium": {
+                "unit": "ppm",
+                "value": 6
+              },
+              "magnesium": {
+                "unit": "ppm",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "notes": "This is a sample recipe\nfrom Brewfather",
+        "style": {
+          "name": "Blonde Ale",
+          "category": "Pale American Ale",
+          "category_number": 18,
+          "style_letter": "A",
+          "style_guide": "BJCP 2015",
+          "type": "beer"
+        },
+        "boil": {
+          "boil_time": {
+            "unit": "min",
+            "value": 90
+          },
+          "pre_boil_size": {
+            "unit": "l",
+            "value": 29.5
+          }
+        },
+        "mash": {
+          "name": "High fermentability",
+          "grain_temperature": {
+            "unit": "C",
+            "value": 20
+          },
+          "mash_steps": [
+            {
+              "name": "Temperature",
+              "type": "temperature",
+              "step_temperature": {
+                "unit": "C",
+                "value": 65
+              },
+              "step_time": {
+                "unit": "min",
+                "value": 60
+              }
+            }
+          ]
+        },
+        "fermentation": {
+          "name": "Ale",
+          "fermentation_steps": [
+            {
+              "name": "Primary",
+              "step_time": {
+                "unit": "day",
+                "value": 14
+              },
+              "start_temperature": {
+                "unit": "C",
+                "value": 20
+              },
+              "description": "Primary"
+            }
+          ]
+        },
+        "original_gravity": {
+          "unit": "sg",
+          "value": 1.0436
+        },
+        "final_gravity": {
+          "unit": "sg",
+          "value": 1.008
+        },
+        "alcohol_by_volume": {
+          "unit": "%",
+          "value": 4.73
+        },
+        "apparent_attenuation": {
+          "unit": "%",
+          "value": 0.813
+        },
+        "ibu_estimate": {
+          "method": "Tinseth"
+        },
+        "color_estimate": {
+          "unit": "SRM",
+          "value": 4.3
+        },
+        "carbonation": 2.5
+      }
+    ]
+  }
+}

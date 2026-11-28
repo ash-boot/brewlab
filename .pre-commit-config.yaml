@@ -1,0 +1,13 @@
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1              # dernière version, voir la page Releases du projet
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: cog-verify
+        name: Format Conventional Commits
+        entry: cog verify --file
+        language: system
+        stages: [commit-msg]

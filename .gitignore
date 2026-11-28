@@ -1,0 +1,9 @@
+target/
+dist/
+*.db
+*.db-*
+.env
+*.pem
+*.key
+secrets/
+.claude/settings.local.json

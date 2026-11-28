@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<RECIPES>
+  <RECIPE>
+    <NAME>Citra IPA</NAME>
+    <TYPE>All Grain</TYPE>
+    <STYLE>
+      <NAME>American IPA</NAME>
+      <CATEGORY>IPA</CATEGORY>
+      <CATEGORY_NUMBER>21</CATEGORY_NUMBER>
+      <STYLE_LETTER>A</STYLE_LETTER>
+      <STYLE_GUIDE>BJCP 2015</STYLE_GUIDE>
+      <TYPE>Ale</TYPE>
+      <OG_MIN>1.056</OG_MIN>
+      <OG_MAX>1.07</OG_MAX>
+      <FG_MIN>1.008</FG_MIN>
+      <FG_MAX>1.014</FG_MAX>
+      <IBU_MIN>40</IBU_MIN>
+      <IBU_MAX>70</IBU_MAX>
+      <COLOR_MIN>11</COLOR_MIN>
+      <COLOR_MAX>27</COLOR_MAX>
+      <CARB_MIN>2.4</CARB_MIN>
+      <CARB_MAX>2.9</CARB_MAX>
+      <ABV_MIN>5.5</ABV_MIN>
+      <ABV_MAX>7.5</ABV_MAX>
+      <EXAMPLES>Alpine Duet, Bell&#8217;s Two-Hearted Ale, Fat Heads Head Hunter IPA, Firestone Walker Union Jack, Lagunitas IPA, Russian River Blind Pig IPA, Stone IPA</EXAMPLES>
+    </STYLE>
+    <VERSION>1</VERSION>
+    <BATCH_SIZE>20.0</BATCH_SIZE>
+    <BOIL_SIZE>25.0</BOIL_SIZE>
+    <BOIL_TIME>60</BOIL_TIME>
+    <EFFICIENCY>72.0</EFFICIENCY>
+    <EST_OG>1.06</EST_OG>
+    <EST_FG>1.015</EST_FG>
+    <EST_COLOR>11</EST_COLOR>
+    <IBU>74</IBU>
+    <EST_ABV>5.9</EST_ABV>
+    <NOTES>Pour cette recette d&#8217;IPA, nous voulions quelque chose de simple dans les ingr&#233;dients et agr&#233;able &#224; d&#233;guster. L&#8217;objectif est &#233;galement de se perfectionner dans le brassage de ce style et d&#8217;obtenir une bi&#232;re &#233;quilibr&#233;e.&#13;
+Ce n&#8217;est pas la premi&#232;re fois que nous utilisons le houblon Citra dans la fabrication d&#8217;une IPA, mais cette fois-ci nous avons choisi de l&#8217;isoler pour mieux le conna&#238;tre et mieux le ma&#238;triser &#224; l&#8217;avenir, dans nos futures recettes de bi&#232;res. Il est r&#233;put&#233; pour son caract&#232;re agrume (pamplemousse, citron) et fruits tropicaux. Plusieurs types de houblonnages ont &#233;t&#233; effectu&#233;s afin de r&#233;cup&#233;rer au mieux tout le profil du houblon (amertume, saveurs et ar&#244;mes).&#13;
+Si cette recette nous est satisfaisante, la prochaine &#233;tape sera une double IPA !&#13;
+&#13;
+Hop Stand &#224; 75&#176;C pour garder au mieux les ar&#244;mes du houblon.</NOTES>
+    <FERMENTATION_STAGES>1</FERMENTATION_STAGES>
+    <PRIMARY_AGE>21</PRIMARY_AGE>
+    <PRIMARY_TEMP>19.0</PRIMARY_TEMP>
+    <AGE>30</AGE>
+    <AGE_TEMP>18.0</AGE_TEMP>
+    <PRIMING_SUGAR_NAME></PRIMING_SUGAR_NAME>
+    <FERMENTABLES>
+      <FERMENTABLE>
+        <DISPLAY_COLOR>6 EBC</DISPLAY_COLOR>
+        <NAME>Malt Maris Otter</NAME>
+        <SUPPLIER></SUPPLIER>
+        <TYPE>Grain</TYPE>
+        <AMOUNT>5.0</AMOUNT>
+        <COLOR>6</COLOR>
+        <YIELD>82.5</YIELD>
+      </FERMENTABLE>
+      <FERMENTABLE>
+        <DISPLAY_COLOR>3 EBC</DISPLAY_COLOR>
+        <NAME>Flocons de froment</NAME>
+        <SUPPLIER></SUPPLIER>
+        <TYPE>Grain</TYPE>
+        <AMOUNT>0.4</AMOUNT>
+        <COLOR>3</COLOR>
+        <YIELD>77.0</YIELD>
+      </FERMENTABLE>
+    </FERMENTABLES>
+    <HOPS>
+      <HOP>
+        <NAME>Citra</NAME>
+        <AMOUNT>0.005</AMOUNT>
+        <ALPHA>15.6</ALPHA>
+        <USE>Boil</USE>
+        <TIME>60</TIME>
+        <FORM>Pellet</FORM>
+      </HOP>
+      <HOP>
+        <NAME>Citra</NAME>
+        <AMOUNT>0.02</AMOUNT>
+        <ALPHA>15.6</ALPHA>
+        <USE>Boil</USE>
+        <TIME>20</TIME>
+        <FORM>Pellet</FORM>
+      </HOP>
+      <HOP>
+        <NAME>Citra</NAME>
+        <AMOUNT>0.03</AMOUNT>
+        <ALPHA>15.6</ALPHA>
+        <USE>Boil</USE>
+        <TIME>10</TIME>
+        <FORM>Pellet</FORM>
+      </HOP>
+      <HOP>
+        <NAME>Citra</NAME>
+        <AMOUNT>0.04</AMOUNT>
+        <ALPHA>15.6</ALPHA>
+        <USE>Aroma</USE>
+        <TIME>20</TIME>
+        <FORM>Pellet</FORM>
+      </HOP>
+      <HOP>
+        <NAME>Citra</NAME>
+        <AMOUNT>0.07</AMOUNT>
+        <ALPHA>15.6</ALPHA>
+        <USE>Dry Hop</USE>
+        <TIME>5760</TIME>
+        <FORM>Pellet</FORM>
+      </HOP>
+    </HOPS>
+    <YEASTS>
+      <YEAST>
+        <NAME>US West Coast Yeast</NAME>
+        <AMOUNT>0.011</AMOUNT>
+        <AMOUNT_IS_WEIGHT>TRUE</AMOUNT_IS_WEIGHT>
+        <FORM>Dry</FORM>
+        <PRODUCT_ID>M44</PRODUCT_ID>
+        <LABORATORY>Mangrove Jack&#039;s</LABORATORY>
+        <ATTENUATION>73.0</ATTENUATION>
+      </YEAST>
+    </YEASTS>
+    <MASH>
+      <NAME></NAME>
+      <NOTES></NOTES>
+      <PH>5.4</PH>
+      <SPARGE_TEMP>75.0</SPARGE_TEMP>
+      <MASH_STEPS>
+        <MASH_STEP>
+          <NAME>Mash In</NAME>
+          <TYPE>Infusion</TYPE>
+          <INFUSE_AMOUNT>13.5</INFUSE_AMOUNT>
+          <INFUSE_TEMP>73.2</INFUSE_TEMP>
+          <STEP_TIME>75</STEP_TIME>
+          <STEP_TEMP>66</STEP_TEMP>
+          <WATER_GRAIN_RATIO></WATER_GRAIN_RATIO>
+        </MASH_STEP>
+      </MASH_STEPS>
+    </MASH>
+  </RECIPE>
+</RECIPES>

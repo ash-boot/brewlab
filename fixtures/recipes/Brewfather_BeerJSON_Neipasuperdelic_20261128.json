@@ -1,0 +1,423 @@
+{
+  "beerjson": {
+    "version": 2.06,
+    "recipes": [
+      {
+        "name": "Neipa superdelic",
+        "type": "all grain",
+        "author": "Brewfather",
+        "batch_size": {
+          "unit": "l",
+          "value": 22
+        },
+        "efficiency": {
+          "brewhouse": {
+            "unit": "%",
+            "value": 71.9
+          }
+        },
+        "ingredients": {
+          "fermentable_additions": [
+            {
+              "name": "Chateau Maris Otter",
+              "type": "grain",
+              "amount": {
+                "unit": "kg",
+                "value": 4.5
+              },
+              "yield": {
+                "fine_grind": {
+                  "unit": "%",
+                  "value": 81
+                },
+                "potential": {
+                  "unit": "sg",
+                  "value": 1.037
+                }
+              },
+              "color": {
+                "unit": "SRM",
+                "value": 2.03
+              },
+              "grain_group": "base",
+              "origin": "Belgium",
+              "producer": "Castle Malting"
+            },
+            {
+              "name": "Wheat Malt",
+              "type": "grain",
+              "amount": {
+                "unit": "kg",
+                "value": 1.3
+              },
+              "yield": {
+                "fine_grind": {
+                  "unit": "%",
+                  "value": 81
+                },
+                "potential": {
+                  "unit": "sg",
+                  "value": 1.0373
+                }
+              },
+              "color": {
+                "unit": "SRM",
+                "value": 2
+              },
+              "grain_group": "base",
+              "origin": "Germany",
+              "producer": "Avangard"
+            },
+            {
+              "name": "Oats, Flaked",
+              "type": "grain",
+              "amount": {
+                "unit": "kg",
+                "value": 0.7
+              },
+              "yield": {
+                "fine_grind": {
+                  "unit": "%",
+                  "value": 85
+                },
+                "potential": {
+                  "unit": "sg",
+                  "value": 1.0391
+                }
+              },
+              "color": {
+                "unit": "SRM",
+                "value": 1.4
+              },
+              "grain_group": "base",
+              "origin": "US",
+              "producer": "Briess"
+            }
+          ],
+          "hop_additions": [
+            {
+              "name": "Superdelic",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 10.5
+              },
+              "amount": {
+                "unit": "g",
+                "value": 80
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 10
+                }
+              },
+              "form": "pellet",
+              "origin": "New Zealand"
+            },
+            {
+              "name": "Superdelic",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 10.5
+              },
+              "amount": {
+                "unit": "g",
+                "value": 80
+              },
+              "timing": {
+                "use": "add_to_fermentation",
+                "duration": {
+                  "unit": "day",
+                  "value": 1
+                }
+              },
+              "form": "pellet",
+              "origin": "New Zealand"
+            },
+            {
+              "name": "Superdelic",
+              "alpha_acid": {
+                "unit": "%",
+                "value": 10.5
+              },
+              "amount": {
+                "unit": "g",
+                "value": 140
+              },
+              "timing": {
+                "use": "add_to_fermentation",
+                "duration": {
+                  "unit": "day",
+                  "value": 10
+                }
+              },
+              "form": "pellet",
+              "origin": "New Zealand"
+            }
+          ],
+          "miscellaneous_additions": [
+            {
+              "name": "Antioxin SBT",
+              "type": "water agent",
+              "amount": {
+                "unit": "g",
+                "value": 2
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Calcium Chloride (CaCl2)",
+              "type": "water agent",
+              "amount": {
+                "unit": "g",
+                "value": 2.8
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Epsom Salt (MgSO4)",
+              "type": "water agent",
+              "amount": {
+                "unit": "g",
+                "value": 1.84
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Gypsum (CaSO4)",
+              "type": "water agent",
+              "amount": {
+                "unit": "g",
+                "value": 1.92
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Phosphoric Acid",
+              "type": "water agent",
+              "amount": {
+                "unit": "ml",
+                "value": 9
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Calcium Chloride (CaCl2)",
+              "type": "water agent",
+              "amount": {
+                "unit": "g",
+                "value": 0.7
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Epsom Salt (MgSO4)",
+              "type": "water agent",
+              "amount": {
+                "unit": "g",
+                "value": 0.46
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Gypsum (CaSO4)",
+              "type": "water agent",
+              "amount": {
+                "unit": "g",
+                "value": 0.48
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Phosphoric Acid",
+              "type": "water agent",
+              "amount": {
+                "unit": "ml",
+                "value": 1.57
+              },
+              "timing": {
+                "use": "add_to_mash"
+              }
+            },
+            {
+              "name": "Yeast Nutrients",
+              "type": "other",
+              "amount": {
+                "unit": "g",
+                "value": 2
+              },
+              "timing": {
+                "use": "add_to_boil",
+                "duration": {
+                  "unit": "min",
+                  "value": 10
+                }
+              }
+            }
+          ],
+          "culture_additions": [
+            {
+              "name": "Verdant IPA",
+              "type": "ale",
+              "form": "dry",
+              "amount": {
+                "unit": "pkg",
+                "value": 2
+              },
+              "timing": {
+                "use": "add_to_fermentation"
+              },
+              "producer": "Lallemand (LalBrew)",
+              "attenuation": {
+                "unit": "%",
+                "value": 82
+              }
+            }
+          ],
+          "water_additions": [
+            {
+              "name": "Perreux - Perreux",
+              "amount": {
+                "unit": "l",
+                "value": 0
+              },
+              "calcium": {
+                "unit": "ppm",
+                "value": 104
+              },
+              "bicarbonate": {
+                "unit": "ppm",
+                "value": 263.5
+              },
+              "sulfate": {
+                "unit": "ppm",
+                "value": 52.2
+              },
+              "chloride": {
+                "unit": "ppm",
+                "value": 26.2
+              },
+              "sodium": {
+                "unit": "ppm",
+                "value": 12.3
+              },
+              "magnesium": {
+                "unit": "ppm",
+                "value": 10.1
+              }
+            }
+          ]
+        },
+        "style": {
+          "name": "Hazy IPA (New England / NEIPA)",
+          "category": "IPA",
+          "category_number": 21,
+          "style_letter": "C",
+          "style_guide": "BJCP 2021",
+          "type": "beer"
+        },
+        "boil": {
+          "boil_time": {
+            "unit": "min",
+            "value": 60
+          },
+          "pre_boil_size": {
+            "unit": "l",
+            "value": 26.96
+          }
+        },
+        "mash": {
+          "name": "High fermentability plus mash out",
+          "grain_temperature": {
+            "unit": "C",
+            "value": 20
+          },
+          "mash_steps": [
+            {
+              "name": "Temperature",
+              "type": "temperature",
+              "step_temperature": {
+                "unit": "C",
+                "value": 66
+              },
+              "step_time": {
+                "unit": "min",
+                "value": 60
+              }
+            },
+            {
+              "name": "Mash Out",
+              "type": "temperature",
+              "step_temperature": {
+                "unit": "C",
+                "value": 75
+              },
+              "step_time": {
+                "unit": "min",
+                "value": 10
+              }
+            }
+          ]
+        },
+        "fermentation": {
+          "name": "Ale",
+          "fermentation_steps": [
+            {
+              "name": "Primary",
+              "step_time": {
+                "unit": "day",
+                "value": 14
+              },
+              "start_temperature": {
+                "unit": "C",
+                "value": 20
+              },
+              "description": "Primary"
+            }
+          ]
+        },
+        "original_gravity": {
+          "unit": "sg",
+          "value": 1.0667
+        },
+        "final_gravity": {
+          "unit": "sg",
+          "value": 1.012
+        },
+        "alcohol_by_volume": {
+          "unit": "%",
+          "value": 7.22
+        },
+        "apparent_attenuation": {
+          "unit": "%",
+          "value": 0.812
+        },
+        "ibu_estimate": {
+          "method": "Tinseth"
+        },
+        "color_estimate": {
+          "unit": "SRM",
+          "value": 4.3
+        },
+        "carbonation": 2.4
+      }
+    ]
+  }
+}
