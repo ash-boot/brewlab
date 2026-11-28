@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": ["Bash(git push *)", "Bash(gh pr merge *)", "Read(./.env)", "Read(./**/secrets/**)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": ".claude/hooks/git-guard.sh" }] }
+    ]
+  }
+}
