@@ -8,18 +8,19 @@ on:
 permissions:
   contents: read
 
+# Actions épinglées par SHA de commit (version en commentaire) ; Dependabot les met à jour.
 jobs:
   commits:
     name: commits
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: cargo-bins/cargo-binstall@main
+      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
       - name: Installer cocogitto
-        run: cargo binstall -y cocogitto
+        run: cargo binstall -y cocogitto@7.0.0
       - name: Identité git (cog en a besoin pour ouvrir le dépôt)
         run: |
           git config --global user.name "github-actions[bot]"
@@ -36,12 +37,61 @@ jobs:
     name: secrets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Job "rust" (fmt, clippy, tests, cargo deny, build firmware) : ajouté au jalon M0.
-  # À faire au jalon M0 : épingler chaque action par SHA de commit (Dependabot pour les mises à jour).
+  # Quels workspaces sont touchés ? Le firmware se recompile aussi quand une crate
+  # partagée change (ADR-0003).
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      firmware: ${{ steps.filter.outputs.firmware }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            firmware:
+              - 'firmware/**'
+              - 'crates/brew-core/**'
+              - 'crates/brew-proto/**'
+              - 'deny.toml'
+              - 'scripts/verify.sh'
+              - '.github/workflows/ci.yml'
+
+  rust:
+    name: rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # La toolchain de rust-toolchain.toml est installée par rustup au premier appel de cargo.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
+      - name: Installer cargo-deny
+        run: cargo binstall -y cargo-deny@0.22.3
+      - run: scripts/verify.sh rust
+
+  # Un job sauté (aucun fichier concerné) compte comme réussi pour les vérifications obligatoires.
+  firmware:
+    name: firmware
+    needs: changes
+    if: needs.changes.outputs.firmware == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: firmware/sensor-node
+      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
+      - name: Installer cargo-deny
+        run: cargo binstall -y cargo-deny@0.22.3
+      - run: scripts/verify.sh firmware
