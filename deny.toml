@@ -1,0 +1,39 @@
+# cargo-deny (ADR-0004) : licences, avis de sécurité, doublons, sources.
+# Utilisé par les deux workspaces :
+#   cargo deny check
+#   cargo deny --manifest-path firmware/sensor-node/Cargo.toml --config deny.toml check
+
+[graph]
+all-features = true
+
+[advisories]
+# Tout avis de sécurité (RustSec) fait échouer la CI ; une exception se justifie ici.
+ignore = []
+
+[licenses]
+# Licences permissives seulement. Ajouter une licence est une décision consignée dans la PR.
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# Crates du projet (publish = false) : pas de licence déclarée.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
