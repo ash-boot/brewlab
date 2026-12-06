@@ -9,6 +9,15 @@ publish.workspace = true
 default = []
 # Active std pour le serveur et les outils ; les firmwares compilent sans.
 std = []
+# Sérialisation des unités en nombre nu, validée à la lecture. Sans std.
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true
