@@ -1,6 +1,6 @@
 # `brew-domain` : modèle, cycle de vie du lot, exécution des étapes — note de conception
 
-- **Statut** : Proposée
+- **Statut** : Validée (2026-12-06)
 - **Jalon** : M1
 - **Références** : spec §3.2, §4, §7, §14 (I14), §15 (M1) ; ADR-0014, ADR-0015
 

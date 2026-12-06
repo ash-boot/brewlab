@@ -1,6 +1,6 @@
 # `brew-core` : unités et conversions — note de conception
 
-- **Statut** : Proposée
+- **Statut** : Validée (2026-12-06)
 - **Jalon** : M1
 - **Références** : spec §0, §3.2, §6, §15 (M1) ; ADR-0001, ADR-0003
 
