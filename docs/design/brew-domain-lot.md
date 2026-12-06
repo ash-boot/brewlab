@@ -166,12 +166,14 @@ PWA : même step_state() en wasm sur son cache, pour l'affichage hors ligne
 S'y ajoutent : décompte à `now` fixé (pauses, dépassement négatif), reprise après `Ended`,
 préséance de la coche « Ensemencement » pour `pitched_at`.
 
-## Questions ouvertes
+## Décisions (Fabien, 2026-12-06)
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
-| 1 | Crate de date | `time` : prise en charge native par sqlx, `serde` RFC 3339, compile en wasm. `jiff` est plus moderne mais moins intégré à sqlx |
-| 2 | `Resumed` après `Ended` (fin par erreur) | Autorisé, comme dans la table ; l'alternative (fin définitive) laisse une erreur de manipulation sans recours, les événements étant en ajout seul |
-| 3 | Annuler `start_brewday` avec des données de brassage | Refusé ; on abandonne le lot à la place |
-| 4 | Mesures en `planned` (analyse d'eau avant le brassage) | Refusées : l'eau est saisie dans le profil d'eau, pas en mesure de lot |
-| 5 | Mesures et étapes en `Finished` | Figées comme en `Abandoned` ; seules les notes restent possibles |
+| 1 | Crate de date | `time` : prise en charge native par sqlx, `serde` RFC 3339, compile en wasm |
+| 2 | `Resumed` après `Ended` (fin par erreur) | Autorisé ; l'intervalle entre `Ended` et `Resumed` n'est pas compté |
+| 3 | Annuler `start_brewday` avec des données de brassage | Refusé (`undo_has_brew_data`) ; on abandonne le lot |
+| 4 | Mesures en `planned` | Refusées : l'eau est saisie dans le profil d'eau |
+| 5 | Mesures et étapes en `Finished` | Figées comme en `Abandoned` ; notes seules. Un oubli passe par `undo_last` de `finish` |
+
+Reportées dans la spec (§7.1, §7.3).

@@ -330,12 +330,15 @@ planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation 
 | `start_conditioning` | — | pression de carbonatation affichée pour la température du fût |
 | `finish` | — | `packaged_at` |
 | `abandon` | motif non vide ; statut non terminal | `abandoned_at`, `abandon_reason` ; suivi de fermentation arrêté ; alarmes du lot closes ; affectations de capteurs et fermenteur libérés ; décomptes annulés |
-| `undo_last` (I23) | dernière transition seulement | état restauré, `Correction`. Après un `abandon`, le suivi n'est pas relancé : il est proposé, comme après `start_fermentation` |
+| `undo_last` (I23) | dernière transition seulement, un seul niveau ; annuler `start_brewday` est refusé si le lot a des données de brassage (on l'abandonne) | état restauré, `Correction`. Après un `abandon`, le suivi n'est pas relancé : il est proposé, comme après `start_fermentation` |
 
 - Le statut ne change **que** par ces transitions.
 - Plusieurs lots actifs possibles ; un fermenteur ne porte qu'un lot à la fois.
 - `abandonné` garde tout l'historique (mesures, courbes, notes) : un brassin raté s'analyse.
-  Les notes restent possibles ; les mesures et les étapes sont figées.
+  Les notes restent possibles ; les mesures et les étapes sont figées. Même règle pour
+  `terminé` : une saisie oubliée passe par `undo_last` de `finish`.
+- `planned` n'accepte ni mesure ni événement d'étape (l'analyse d'eau va dans le profil
+  d'eau) : un lot `planned` ne contient jamais de données de brassage.
 - **Suppression d'un lot** : définitive, autorisée seulement en `planned` (aucune donnée de
   brassage). Au-delà, on abandonne le lot.
 
@@ -358,6 +361,8 @@ planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation 
 - L'état d'une étape (`idle`, `running`, `paused`, `ended`, `checked`) est **dérivé** de ses
   `StepEvent` ordonnés par `client_ts`, par une fonction pure partagée serveur / wasm.
 - Décompte = durée prévue − Σ intervalles actifs. Coche et décompte sont indépendants.
+- Une étape terminée par erreur se reprend (`Resumed` après `Ended`) ; l'intervalle entre les
+  deux n'est pas compté (ADR-0015).
 - L'ordonnanceur envoie un Web Push à l'échéance (et à t − 60 s si l'étape dure > 5 min).
 - `received_at − client_ts > 5 min` pour un événement émis en ligne → avertissement ;
   l'horodatage client est conservé.
