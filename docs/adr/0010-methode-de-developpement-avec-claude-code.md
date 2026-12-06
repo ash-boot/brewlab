@@ -60,7 +60,7 @@ relit pas chaque ligne, mais il comprend chaque logique et valide les décisions
 - routine : note de conception → plan mode → tranche verticale + tests → revue → commit →
   `/clear`.
 
-**Git** : Conventional Commits (scopes du `docs/analyse-migration.md` §9), une branche par
+**Git** : Conventional Commits (scopes listés dans `CLAUDE.md`), une branche par
 travail, jamais de commit sur `main` ; push, fusion et tags réservés à Fabien.
 
 ## Conséquences

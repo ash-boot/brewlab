@@ -537,8 +537,8 @@ pas chaque ligne, mais il doit comprendre chaque logique et valide les décision
 ---
 
 ## 9. Git
-- Commits au format Conventional Commits, scopes : server, web, domain, proto, core,
-  fw-ferm, fw-herms, hw, docs, adr, ci, claude. Le hook commit-msg refuse les autres formats.
+- Commits au format Conventional Commits ; scopes à jour dans `CLAUDE.md`. Le hook commit-msg
+  refuse les autres formats.
 - Un commit par étape logique, sur une branche `feat/…` ou `fix/…`, jamais sur `main`.
 - Ne jamais pousser, fusionner, ni contourner un hook : Fab s'en charge.
 - Si un hook échoue : corriger la cause, ne pas le contourner.
