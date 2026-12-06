@@ -617,13 +617,12 @@ consigné dans la PR. Pas de jalon terminé sans scénario vert.
 
 ## 16. ADR
 
-Existantes : 0001 à 0014 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que le HERMS (ADR-0011).
+Existantes : 0001 à 0015 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que le HERMS (ADR-0011).
 
 À rédiger :
 
 | ADR | Sujet | Jalon |
 |---|---|---|
-| 0015 | Exécution des étapes par journal d'événements (`StepEvent`) | M1 |
 | 0016 | Import Brewfather BeerXML + BeerJSON appariés (I2) | M2 |
 | 0017 | Formules de calcul (Tinseth + hopstand, Morey, Palmer, rendements, carbonatation) et cibles déclarées pilotes (I15) | M2 |
 | 0018 | OIDC dans le serveur (I10) | M3 |
