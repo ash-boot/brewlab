@@ -1,0 +1,6 @@
+# Même version que le workspace racine (ADR-0004).
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+targets = ["riscv32imac-unknown-none-elf"]
+profile = "minimal"
