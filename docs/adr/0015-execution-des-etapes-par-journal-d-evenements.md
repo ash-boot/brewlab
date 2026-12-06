@@ -1,6 +1,6 @@
 # ADR-0015 — Exécution des étapes par journal d'événements (`StepEvent`)
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-12-06
 - **Décideur** : Fabien
 - **Source** : `docs/spec.md` §4.3, §7.3, §11.1, §14, I14 ; ADR-0012

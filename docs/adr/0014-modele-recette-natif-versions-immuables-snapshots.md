@@ -1,6 +1,6 @@
 # ADR-0014 — Modèle recette natif, versions immuables, catalogue, snapshots dans le lot
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-12-06
 - **Décideur** : Fabien
 - **Source** : `docs/spec.md` §0, §4.1, §4.3, §5, I2, I13, I15, I21, I27 ; ADR-0007
