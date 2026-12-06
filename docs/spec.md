@@ -33,7 +33,7 @@
 1. **Recettes** : import Brewfather (BeerXML + BeerJSON appariés) et BeerXML générique ;
    éditeur ; catalogue d'ingrédients ; versions immuables une fois brassées.
 2. **Calculs** : OG, FG, ABV, IBU, couleur, volumes, frappe, rendements, carbonatation.
-3. **Lots** de `planned` à `terminé` : plan de brassage, checklist avec décomptes côté serveur,
+3. **Lots** de `planned` à `terminé` (ou `abandonné`) : plan de brassage, checklist avec décomptes côté serveur,
    mesures, notes, prévu vs réalisé.
 4. **Suivi de fermentation automatisé** : iSpindel + sonde dans le doigt de gant du Brewbuilt
    X3, plan de fermentation guidé, alarmes d'écart (§8).
@@ -205,7 +205,7 @@ WaterProfile (id, name, ions mg/L {Ca, Mg, Na, Cl, SO4, HCO3}, ph?, measured_at?
 ```
 Batch (id, name, status, recipe_version_id,
        recipe_snapshot, equipment_snapshot, water_snapshot,   -- copies figées
-       fermenter_id?, pitched_at?, packaged_at?,
+       fermenter_id?, pitched_at?, packaged_at?, abandoned_at?, abandon_reason?,
        software: {server_version, firmware: [{device_id, version, commit, protocol}]})
 PlannedStep (id, batch_id, parent_id?, group, kind, order, label,
              planned: StepTargets,       -- issu de la recette, jamais modifié
@@ -320,7 +320,7 @@ affiché à l'aperçu d'import et sur la fiche recette.
 
 ```
 planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation ─start_conditioning─▶ garde ─finish─▶ terminé
-   └──────────────────── abandon (toute phase non terminale) ──────────────────────────────────────▶ abandonné [PROPOSÉ]
+   └──────────────────── abandon (toute phase non terminale) ──────────────────────────────────────▶ abandonné
 ```
 
 | Transition | Préconditions | Effets |
@@ -329,10 +329,15 @@ planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation 
 | `start_fermentation` | — | `pitched_at` = coche « Ensemencement » sinon maintenant ; `FermentationPlan` généré ; propose de démarrer le suivi (§8) |
 | `start_conditioning` | — | pression de carbonatation affichée pour la température du fût |
 | `finish` | — | `packaged_at` |
-| `undo_last` (I23) | dernière transition seulement | état restauré, `Correction` |
+| `abandon` | motif non vide ; statut non terminal | `abandoned_at`, `abandon_reason` ; suivi de fermentation arrêté ; alarmes du lot closes ; affectations de capteurs et fermenteur libérés ; décomptes annulés |
+| `undo_last` (I23) | dernière transition seulement | état restauré, `Correction`. Après un `abandon`, le suivi n'est pas relancé : il est proposé, comme après `start_fermentation` |
 
 - Le statut ne change **que** par ces transitions.
 - Plusieurs lots actifs possibles ; un fermenteur ne porte qu'un lot à la fois.
+- `abandonné` garde tout l'historique (mesures, courbes, notes) : un brassin raté s'analyse.
+  Les notes restent possibles ; les mesures et les étapes sont figées.
+- **Suppression d'un lot** : définitive, autorisée seulement en `planned` (aucune donnée de
+  brassage). Au-delà, on abandonne le lot.
 
 ### 7.2 Plan
 
@@ -444,6 +449,7 @@ plan en escalier, cibles OG/FG, pression si disponible ; en jours depuis l'ensem
 | Durées | Paliers, ébullition, chaque segment de fermentation, jours jusqu'à densité stable |
 | Ingrédients et eau | Substitutions et quantités réelles, profil d'eau et minéraux |
 
+- Les lots `abandonné` sont exclus par défaut ; une option les inclut, marqués comme tels.
 - Une donnée absente s'affiche « — », jamais estimée.
 - Vue : tableau (lots en colonnes) + courbes de densité et de température superposées, alignées
   sur l'ensemencement.
@@ -482,7 +488,7 @@ Erreurs `application/problem+json` (RFC 9457) avec un `code` stable.
 | Recettes | `GET/POST /recipes`, `GET /recipes/{id}`, `POST /recipes/{id}/versions` (draft), `GET/PUT /recipe-versions/{id}` (PUT : draft seulement), `POST /recipe-versions/{id}/publish`, `GET /recipe-versions/{id}/raw` |
 | Catalogue | `GET/POST /ingredients`, `PUT /ingredients/{id}`, `POST /ingredients/import` |
 | Équipement, eau | `GET/POST/PUT /equipment-profiles`, `GET/POST/PUT /water-profiles` |
-| Lots | `GET /batches?status=&recipe=`, `POST /batches`, `GET/PATCH /batches/{id}`, `POST /batches/{id}/transitions` |
+| Lots | `GET /batches?status=&recipe=`, `POST /batches`, `GET/PATCH /batches/{id}`, `DELETE /batches/{id}` (`planned` seulement, sinon `409`), `POST /batches/{id}/transitions` |
 | Plan | `GET /batches/{id}/steps`, `POST /steps/{id}/events`, `PATCH /steps/{id}/actuals` |
 | Mesures, notes, événements | `GET/POST /batches/{id}/{measurements,notes,events}`, `DELETE /measurements/{id}` (logique) |
 | Fermentation | `GET/PUT /batches/{id}/fermentation-plan`, `POST …/fermentation-plan/{start,confirm,stop}` |
@@ -597,7 +603,7 @@ consigné dans la PR. Pas de jalon terminé sans scénario vert.
 | # | Jalon | Vérification |
 |---|---|---|
 | **M0** | Échafaudage : workspaces, toolchains, CI, `deny.toml`, hooks, crates vides | `cargo test --workspace` vert ; build release de `firmware/sensor-node` pour `riscv32imac-unknown-none-elf` ; `cargo deny check` vert ; CI verte ; commit mal formé refusé ; édition dans `brew-core/src/safety/` signalée par le hook |
-| **M1** | `brew-core` (unités) + `brew-domain` (modèle, machine à états, état des étapes) | Propriétés : SG ↔ °P et °C ↔ °F à 1e-6 ; aucune séquence de transitions ne sort du §7.1 ; une permutation de `StepEvent` d'horodatages distincts donne le même état ; `undo_last` refusé au-delà de la dernière transition |
+| **M1** | `brew-core` (unités) + `brew-domain` (modèle, machine à états, état des étapes) | Propriétés : SG ↔ °P et °C ↔ °F à 1e-6 ; aucune séquence de transitions ne sort du §7.1 ; une permutation de `StepEvent` d'horodatages distincts donne le même état ; `undo_last` refusé au-delà de la dernière transition ; `abandon` refusé sans motif ou depuis un état terminal ; suppression refusée hors `planned` |
 | **M2** | `brew-import` + calculs | `brew-cli import --dry-run` sur chaque fixture → instantané `insta` validé par Fabien. NEIPA : 1 hopstand Superdelic 80 g, sels de rinçage en `Sparge`, dry hops J1/J10, eau source Perreux (Ca 104 mg/L). Blonde : Saaz/Amarillo hopstand 20 min à 80 °C, Whirlfloc `Count(0.5)`. Citra : couleurs EBC, dry hop `ContactTime(4 j)`, frappe 73,2 °C. Calculs dans les tolérances du §6. Appariement NEIPA + Blonde refusé. Fixture multi-étapes de fermentation traitée |
 | **M3** | SQLite + API + ordonnanceur | Test d'API de bout en bout (base temporaire, OIDC factice) : import NEIPA → réimport = « déjà importée » → lot → `start_brewday` → plan (paliers, rinçage, minéraux, hopstand, dry hops) → palier 66 °C démarré, push factice à t + 60 min (horloge injectée) → mesure rejouée 2 fois = 1 ligne → substitution en `actuals` → `start_fermentation` → plan de fermentation généré |
 | **M4** | PWA : shell adaptatif, `tokens.css`, `/demo`, saisie de mesure, checklist, hors ligne, Web Push | Playwright WebKit, Firefox et Chromium à 375, 768, 1 280 et 1 920 px : densité saisie en ≤ 2 interactions depuis le Dashboard (clavier ouvert dès le tap sur iPhone, `Entrée` sur PC) ; navigation et feuilles conformes à la classe de fenêtre ; contrastes ≥ 4,5:1 vérifiés automatiquement sur `/demo` dans les deux thèmes. Sur iPhone : installation, OIDC dans l'app, mode avion → 2 mesures + 1 coche → retour réseau → une seule fois côté serveur ; push reçu écran verrouillé (sinon ADR de repli) ; aucune violation CSP. Sur PC : push reçu dans Brave (réglage activé) et Firefox ouverts |
@@ -641,7 +647,6 @@ Existantes : 0001 à 0012 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que 
 | Modèle IBU hopstand de Brewfather (NEIPA 6,6 ; Blonde 20,4 à 80 °C) | Rétro-ingénierie, ±15 % | M2 |
 | Absorption du grain et volume mort Brewfather | Comparer sur 3 recettes | M2 |
 | Sémantique BeerJSON du `duration` des ajouts en fermentation | Lire le standard | M2 |
-| Statut `abandonné` | Valider | M1 |
 | Jetons d'API pour `brew-cli` | Valider | M3 |
 | Web Push iOS en France (aucun blocage connu) ; OIDC dans la PWA installée | Test sur l'iPhone | M4 |
 | Bips Web Audio dans la web app installée sous iOS 26 (bug signalé) | Test sur l'iPhone | M4 |
