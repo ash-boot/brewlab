@@ -1,0 +1,7 @@
+# Toolchain épinglée (ADR-0004). Même version dans firmware/*/rust-toolchain.toml.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+# riscv32imac : vérifie que brew-core et brew-proto restent no_std (cible des firmwares).
+targets = ["wasm32-unknown-unknown", "riscv32imac-unknown-none-elf"]
+profile = "minimal"

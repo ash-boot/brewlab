@@ -1,0 +1,40 @@
+# Workspace propre au firmware (ADR-0003) : toolchain, cible, profils et Cargo.lock à part.
+[workspace]
+
+[package]
+name = "sensor-node"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[[bin]]
+name = "sensor-node"
+path = "src/bin/main.rs"
+
+[dependencies]
+# Crates esp-* épinglées en version exacte (ADR-0004) : les mettre à jour est un acte délibéré,
+# dans une PR dédiée, avec build et essai sur banc.
+esp-hal = { version = "=1.2.3", features = ["esp32c6"] }
+esp-bootloader-esp-idf = { version = "=0.6.0", features = ["esp32c6"] }
+esp-backtrace = { version = "=0.20.0", features = ["esp32c6", "panic-handler", "println"] }
+esp-println = { version = "=0.18.0", features = ["esp32c6"] }
+critical-section = "1.2.0"
+
+# Crates partagées, sans std (ADR-0003).
+brew-core = { path = "../../crates/brew-core", default-features = false }
+brew-proto = { path = "../../crates/brew-proto", default-features = false }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.dev]
+# Le profil de debug par défaut est trop lent et trop gros pour la cible.
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug = 2          # symboles pour les backtraces ; non flashés
+lto = "fat"
+opt-level = "s"
+panic = "abort"

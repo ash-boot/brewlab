@@ -1,0 +1,22 @@
+# Workspace racine : crates partagées, serveur, CLI, frontend (ADR-0003).
+# Les firmwares ont chacun leur workspace dans firmware/ : exclus ici.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["firmware/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+# Versions communes ; les versions partagées avec les firmwares sont alignées à la main
+# et contrôlées par cargo deny dans chaque workspace (ADR-0003).
+[workspace.dependencies]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

@@ -1,0 +1,27 @@
+# Mises à jour hebdomadaires des actions et des dépendances Cargo (ADR-0004).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: cargo
+    directory: /firmware/sensor-node
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(fw-sensor)
+    # Crates esp-* épinglées en version exacte : mise à jour délibérée, dans une PR dédiée,
+    # avec build et essai sur banc (ADR-0004).
+    ignore:
+      - dependency-name: "esp-*"

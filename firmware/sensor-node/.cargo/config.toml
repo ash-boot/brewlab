@@ -1,0 +1,11 @@
+[build]
+target = "riscv32imac-unknown-none-elf"
+rustflags = [
+  # Nécessaire aux backtraces d'esp-backtrace.
+  "-C", "force-frame-pointers",
+]
+
+[target.riscv32imac-unknown-none-elf]
+# `cargo run --release` flashe l'appareil branché en USB. Réservé à Fabien (ADR-0010) :
+# bloqué pour Claude Code par .claude/hooks/git-guard.sh et les permissions.
+runner = "espflash flash --monitor --chip esp32c6"

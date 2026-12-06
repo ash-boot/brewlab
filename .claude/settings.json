@@ -4,7 +4,9 @@
       "Bash(git push *)",
       "Bash(gh pr merge *)",
       "Read(./.env)",
-      "Read(./**/secrets/**)"
+      "Read(./**/secrets/**)",
+      "Bash(espflash *)",
+      "Bash(probe-rs *)"
     ]
   },
   "hooks": {
@@ -26,6 +28,28 @@
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-check.sh",
+            "timeout": 600
           }
         ]
       }

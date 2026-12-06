@@ -13,7 +13,7 @@ fail() { problems+=("$1"); }
 warn() { warnings+=("$1"); }
 
 # 1. Outils nécessaires
-for t in git prek cog jq; do
+for t in git prek cog jq rustup cargo cargo-deny; do
   command -v "$t" >/dev/null 2>&1 || fail "outil manquant : $t"
 done
 

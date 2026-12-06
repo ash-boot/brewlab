@@ -49,8 +49,12 @@ En français, concise : phrases courtes, tableaux plutôt que paragraphes.
 
 ## Commandes
 
-À compléter au jalon M0 (workspace Cargo, vérification complète incluant les firmwares,
-ADR-0003). Vérifications disponibles aujourd'hui :
-
+- `scripts/verify.sh` : vérification complète, identique à la CI (fmt, clippy std et no_std,
+  tests, `cargo deny`, build release des firmwares). `rust` ou `firmware` en argument pour
+  n'en lancer qu'une partie. À passer avant chaque commit de code.
+- Test ciblé : `cargo test -p brew-domain <nom_du_test>`.
+- `cargo test` à la racine ne compile pas les firmwares : voir `firmware/CLAUDE.md`.
+- Hooks Claude : rustfmt après chaque édition de `.rs`, clippy et tests en fin de tâche,
+  signalement des modifications de `safety/`.
 - `cog check origin/main..HEAD` : format des commits de la branche.
 - `bash .claude/hooks/check-setup.sh` : outils et hooks git installés.
