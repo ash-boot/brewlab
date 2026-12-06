@@ -12,7 +12,10 @@
       {
         "matcher": "startup|resume",
         "hooks": [
-          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/check-setup.sh" }
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/check-setup.sh"
+          }
         ]
       }
     ],
@@ -20,9 +23,15 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.sh" }
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.sh"
+          }
         ]
       }
     ]
-  }
+  },
+  "claudeMdExcludes": [
+    "**/legacy/CLAUDE.md"
+  ]
 }
