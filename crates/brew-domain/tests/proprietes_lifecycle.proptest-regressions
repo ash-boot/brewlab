@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 56ae7b8d2c8f49e2db659fc9a75e3dcc1d599c8f1d772f96a4064b415f6a1cb7 # shrinks to steps = [(StartBrewday, true, false, None), (StartFermentation, false, false, None), (Finish, false, false, None)]

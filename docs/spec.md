@@ -217,7 +217,7 @@ Measurement (id, batch_id, kind, value, measured_at, source, sensor_id?, calibra
 Telemetry (sensor_id, ts, value, raw?)
 FermentationPlan (batch_id, version, segments[], current, current_since, origin: generated|edited)
 BatchEvent (id, batch_id, kind, occurred_at, notes, origin: user|system)
-Note (id, batch_id, step_id? | phase?, occurred_at, content)
+Note (id, batch_id, kind: General|Tasting, step_id? | phase?, occurred_at, content)
 Correction (id, entity, entity_id, field, old, new, at, reason?)
 Alarm (id, batch_id?, sensor_id?, code, priority, raised_at, cleared_at?, acked_at?,
        shelved_until?)
@@ -229,6 +229,8 @@ PushSubscription (id, endpoint, keys, created_at, last_ok_at?)
 - Écarts (I13) : remplacer Citra par Mosaic = renseigner `actual` du `PlannedStep` ; la recette
   n'est pas touchée. Les minéraux réellement ajoutés sont des `actual` des étapes d'eau.
 - Suppression logique (`deleted_at`) + `Correction`, jamais physique.
+- Notes de dégustation : `Note` de `kind = Tasting`, texte libre, possibles dans tout statut
+  (dont `terminé`) ; pas de critères ni de score structurés en phase 1.
 - La télémétrie n'est jamais recopiée en mesure ; un point peut être **épinglé** comme mesure
   (ex. OG lue à l'iSpindel).
 
@@ -330,12 +332,15 @@ planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation 
 | `start_conditioning` | — | pression de carbonatation affichée pour la température du fût |
 | `finish` | — | `packaged_at` |
 | `abandon` | motif non vide ; statut non terminal | `abandoned_at`, `abandon_reason` ; suivi de fermentation arrêté ; alarmes du lot closes ; affectations de capteurs et fermenteur libérés ; décomptes annulés |
-| `undo_last` (I23) | dernière transition seulement | état restauré, `Correction`. Après un `abandon`, le suivi n'est pas relancé : il est proposé, comme après `start_fermentation` |
+| `undo_last` (I23) | dernière transition seulement, un seul niveau ; annuler `start_brewday` est refusé si le lot a des données de brassage (on l'abandonne) | état restauré, `Correction`. Après un `abandon`, le suivi n'est pas relancé : il est proposé, comme après `start_fermentation` |
 
 - Le statut ne change **que** par ces transitions.
 - Plusieurs lots actifs possibles ; un fermenteur ne porte qu'un lot à la fois.
 - `abandonné` garde tout l'historique (mesures, courbes, notes) : un brassin raté s'analyse.
-  Les notes restent possibles ; les mesures et les étapes sont figées.
+  Les notes restent possibles ; les mesures et les étapes sont figées. Même règle pour
+  `terminé` : une saisie oubliée passe par `undo_last` de `finish`.
+- `planned` n'accepte ni mesure ni événement d'étape (l'analyse d'eau va dans le profil
+  d'eau) : un lot `planned` ne contient jamais de données de brassage.
 - **Suppression d'un lot** : définitive, autorisée seulement en `planned` (aucune donnée de
   brassage). Au-delà, on abandonne le lot.
 
@@ -358,6 +363,8 @@ planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation 
 - L'état d'une étape (`idle`, `running`, `paused`, `ended`, `checked`) est **dérivé** de ses
   `StepEvent` ordonnés par `client_ts`, par une fonction pure partagée serveur / wasm.
 - Décompte = durée prévue − Σ intervalles actifs. Coche et décompte sont indépendants.
+- Une étape terminée par erreur se reprend (`Resumed` après `Ended`) ; l'intervalle entre les
+  deux n'est pas compté (ADR-0015).
 - L'ordonnanceur envoie un Web Push à l'échéance (et à t − 60 s si l'étape dure > 5 min).
 - `received_at − client_ts > 5 min` pour un événement émis en ligne → avertissement ;
   l'horodatage client est conservé.
@@ -448,6 +455,7 @@ plan en escalier, cibles OG/FG, pression si disponible ; en jours depuis l'ensem
 | Températures | Frappe, paliers (réel), ensemencement ; par segment de fermentation : min / moy / max |
 | Durées | Paliers, ébullition, chaque segment de fermentation, jours jusqu'à densité stable |
 | Ingrédients et eau | Substitutions et quantités réelles, profil d'eau et minéraux |
+| Dégustation | Notes `Tasting` de chaque lot, datées en jours depuis l'ensemencement (texte, non calculé) |
 
 - Les lots `abandonné` sont exclus par défaut ; une option les inclut, marqués comme tels.
 - Une donnée absente s'affiche « — », jamais estimée.
@@ -617,14 +625,12 @@ consigné dans la PR. Pas de jalon terminé sans scénario vert.
 
 ## 16. ADR
 
-Existantes : 0001 à 0013 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que le HERMS (ADR-0011).
+Existantes : 0001 à 0015 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que le HERMS (ADR-0011).
 
 À rédiger :
 
 | ADR | Sujet | Jalon |
 |---|---|---|
-| 0014 | Modèle recette natif, versions immuables, catalogue, snapshots dans le lot | M1 |
-| 0015 | Exécution des étapes par journal d'événements (`StepEvent`) | M1 |
 | 0016 | Import Brewfather BeerXML + BeerJSON appariés (I2) | M2 |
 | 0017 | Formules de calcul (Tinseth + hopstand, Morey, Palmer, rendements, carbonatation) et cibles déclarées pilotes (I15) | M2 |
 | 0018 | OIDC dans le serveur (I10) | M3 |
