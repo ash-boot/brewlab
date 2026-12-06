@@ -1,4 +1,4 @@
-# Design System — Brewlab (v29)
+# Design System — Brewlab (v30)
 
 > Document de référence pour toute décision visuelle et interactionnelle. À lire
 > avant toute modification UI. À faire évoluer intentionnellement, pas à accumuler.
@@ -10,7 +10,8 @@
 > suivi et alarmes (§8.21), écrans de phase 1 à concevoir (§8.23).
 > v29 : interface adaptative iPhone / PC (Material 3, §6.7–§6.8), supervision haute
 > performance ISA-101 et alarmes ISA-18.2 (§1, §4, §8.21), plateformes (§0 ter),
-> corrections de plateforme et de contraste (ADR-0012). Chargé par
+> corrections de plateforme et de contraste (ADR-0012).
+> v30 : statut `abandonné` et suppression limitée aux lots `planned` (spec §7.1). Chargé par
 > Claude Code via la skill `design-system`, jamais recopié dans `CLAUDE.md`.
 
 ## 0. Identité visuelle de l'application
@@ -218,7 +219,7 @@ La valeur canonique reste en bar en base (1 PSI ≈ 0.0689 bar).
 ### 3.3 Recherche et filtres
 
 Barre de recherche persistante en haut de la Library (sticky). Filtres par
-état de lot, style (quand recettes), date. Pas de filtre combiné complexe en
+état de lot (dont `abandonné`, masqué par défaut), style (quand recettes), date. Pas de filtre combiné complexe en
 V1 : recherche textuelle simple + filtre unique d'état suffit.
 
 ---
@@ -274,6 +275,7 @@ elles ne concurrencent jamais une alarme.
   --color-state-fermentation: oklch(70% 0.05 145);
   --color-state-garde:        oklch(70% 0.05 220);
   --color-state-termine:      var(--color-neutral-500);
+  --color-state-abandonne:    var(--color-neutral-500);
 
   /* Erreurs de saisie et actions destructives */
   --color-danger: oklch(56% 0.21 25);   /* remplissage (bouton danger) ; texte blanc ≥ 5.1:1 */
@@ -594,10 +596,11 @@ Batch, libellé et action du FAB, couleur du badge d'état.
 | `fermentation`  | Courbe SG vs jours, SG actuelle, T° cuve                   | Ajouter une densité   | Sheet saisie relevé (densité + T° + pression)         | Vert    |
 | `garde`         | Jours de garde, pression, pression de carbonatation (§8.23) | Ajouter pression      | Sheet saisie relevé (pression + T° + densité)         | Bleu    |
 | `terminé`       | ABV final, atténuation, notes résumées                     | Ajouter               | Sheet saisie (Relevé · Événement · Note)              | Gris    |
+| `abandonné`     | Motif, date et phase de l'abandon, en tête de la page      | Ajouter une note      | Sheet saisie Note seulement (mesures et étapes figées) | Gris, sans point |
 
 **Vue unifiée — toutes sections toujours visibles :** la page de détail `/batches/{id}` affiche toutes les sections quelle que soit le statut du lot — `BrewdaySection` (checklist, recette, notes de session), section Fermentation (graphique + relevés), notes générales. Le statut est un champ de suivi/filtrage et déclenche des effets côté serveur (`pitched_at`, plan, plan de fermentation, `packaged_at` — spec §7.1) mais ne conditionne pas la visibilité des sections. La section Fermentation montre un état vide explicite si aucun relevé n'a encore été saisi.
 
-Les lots en statut `brewday`, `fermentation` et `garde` sont **actifs** (Hero Batch du Dashboard). Les lots `planned` apparaissent au Dashboard dans une liste « Planifiés » sous le Hero. Les lots `terminé` sont archivés (Library uniquement). Le statut `abandonné` est proposé dans la spec (non validé) : s'il est retenu, il se comporte comme `terminé` avec le badge gris barré.
+Les lots en statut `brewday`, `fermentation` et `garde` sont **actifs** (Hero Batch du Dashboard). Les lots `planned` apparaissent au Dashboard dans une liste « Planifiés » sous le Hero. Les lots `terminé` et `abandonné` sont archivés (Library uniquement). Un lot `abandonné` reste consultable en entier (courbes, mesures, notes) ; il est exclu par défaut de la comparaison des lots (spec §9). Rien n'est rouge : un abandon n'est pas une alarme (§1.8).
 
 Règles :
 - Un lot n'a qu'un seul état à la fois.
@@ -816,9 +819,9 @@ tendance des N derniers points.
 
 - Forme pilule (`--radius-full`), `--text-xs`, `--tracking-wide`, majuscules.
 - Fond `--bg-raised`, texte `--fg-muted` ; seul le point en préfixe porte la teinte discrète de l'état (§4.2).
-- Tokens à utiliser : `--color-state-planned`, `--color-state-brewday`, `--color-state-fermentation`, `--color-state-garde`, `--color-state-termine`.
-- Point coloré en préfixe pour les lots actifs (`brewday`, `fermentation`, `garde`), point creux pour `planned` — absence de point pour `terminé`.
-- Libellés affichés : `PLANIFIÉ`, `BREWDAY`, `FERMENTATION`, `GARDE`, `TERMINÉ`.
+- Tokens à utiliser : `--color-state-planned`, `--color-state-brewday`, `--color-state-fermentation`, `--color-state-garde`, `--color-state-termine`, `--color-state-abandonne`.
+- Point coloré en préfixe pour les lots actifs (`brewday`, `fermentation`, `garde`), point creux pour `planned` — absence de point pour `terminé` et `abandonné`.
+- Libellés affichés : `PLANIFIÉ`, `BREWDAY`, `FERMENTATION`, `GARDE`, `TERMINÉ`, `ABANDONNÉ`.
 
 ### 8.11 Navigation primaire
 
@@ -852,13 +855,13 @@ par une barre de 2 px à gauche.
 
 ### 8.13 Actions inline sur les cartes de lot (Library)
 
-Avec un pointeur tactile, les cartes de la Library supportent un **swipe gauche** pour révéler deux boutons d'action. Pattern natif mobile : l'UI au repos reste propre. Avec une souris, les mêmes boutons apparaissent au survol et au focus de la carte, et un bouton `⋯` (`Ellipsis`) toujours visible ouvre un menu Éditer / Supprimer.
+Avec un pointeur tactile, les cartes de la Library supportent un **swipe gauche** pour révéler deux boutons d'action. Pattern natif mobile : l'UI au repos reste propre. Avec une souris, les mêmes boutons apparaissent au survol et au focus de la carte, et un bouton `⋯` (`Ellipsis`) toujours visible ouvre un menu Éditer / Supprimer (`planned` seulement).
 
 #### Swipe-to-reveal
 
 - Swipe gauche sur la carte → slide de la carte vers la gauche, révèle deux boutons sur fond coloré à droite.
 - **Bouton Éditer** (icône Lucide `Pencil`, fond `--bg-surface`, bordure `--border-default`, `aria-label="Éditer"`) : ouvre la bottom sheet d'édition.
-- **Bouton Supprimer** (icône Lucide `Trash2`, fond `--color-danger`, icône `--color-neutral-0`, `aria-label="Supprimer"`) : ouvre une confirmation.
+- **Bouton Supprimer** (icône Lucide `Trash2`, fond `--color-danger`, icône `--color-neutral-0`, `aria-label="Supprimer"`) : ouvre une confirmation. **Lots `planned` seulement** ; pour les autres, le swipe ne révèle que Éditer (un lot brassé s'abandonne, il ne se supprime pas).
 - Largeur des boutons : `--touch-target` (48 px) chacun.
 - Swipe droit ou tap hors zone → referme (carte revient en position initiale), animation `--motion-fast`.
 - **Un seul swipe ouvert à la fois** : ouvrir un autre referme automatiquement le précédent.
@@ -871,11 +874,12 @@ Ouverte par le bouton Éditer, ou depuis la page détail du lot. Contient :
 1. **Champ Nom** : input texte pré-rempli avec le nom courant, auto-focus.
 2. **Statut en lecture seule** : badge §8.10 de l'état courant. Le statut ne se modifie plus ici (v27, machine à états de la spec §7.1).
 3. **Annuler la dernière transition** (ghost, `--text-sm`) : visible seulement pour la dernière transition (spec I23). Ouvre une confirmation en bottom sheet : « Revenir de Garde à Fermentation ? ».
-4. Bouton `Enregistrer` (primary), bouton `Annuler` (ghost).
+4. **Abandonner le lot…** (ghost, `--text-sm`, icône `Ban`) : visible si le statut n'est ni `terminé` ni `abandonné`. Ouvre une confirmation : titre « Abandonner [nom du lot] ? », rappel des effets (suivi arrêté, alarmes closes, capteurs et fermenteur libérés, historique conservé), champ **Motif** obligatoire (texte, auto-focus), boutons `Abandonner` (secondary, désactivé tant que le motif est vide) et `Annuler` (ghost). Réversible par l'annulation de la dernière transition.
+5. Bouton `Enregistrer` (primary), bouton `Annuler` (ghost).
 
 #### Confirmation de suppression
 
-Bottom sheet avec titre "Supprimer [nom du lot] ?", texte d'avertissement (`--fg-muted`), puis deux boutons :
+Lots `planned` seulement (spec §7.1). Bottom sheet avec titre "Supprimer [nom du lot] ?", texte d'avertissement (`--fg-muted`), puis deux boutons :
 - `Supprimer définitivement` (variant danger : fond `--color-danger`)
 - `Annuler` (ghost)
 
@@ -1676,7 +1680,7 @@ Hérités d'aucune version de Brewson ; à concevoir avant M6 avec les règles d
 
 - **Éditeur de recette** (Library) : version `draft` éditable, calculs recalculés à chaque saisie (§9 pour les formats), écart calculé vs déclaré, `Publier` avec confirmation. En ligne uniquement. Desktop d'abord, utilisable sur iPhone.
 - **Catalogue d'ingrédients** (Library) : liste filtrable par type, fiche d'ingrédient, archivage.
-- **Comparaison de lots** (fiche recette) : tableau lots en colonnes, écart au lot de référence, `—` pour toute donnée absente ; courbes de densité et de température superposées, alignées sur l'ensemencement (spec §9).
+- **Comparaison de lots** (fiche recette) : lots `abandonné` exclus par défaut (case « Inclure les lots abandonnés ») ; tableau lots en colonnes, écart au lot de référence, `—` pour toute donnée absente ; courbes de densité et de température superposées, alignées sur l'ensemencement (spec §9).
 - **Carbonatation** (section Garde et calculateur du Lab) : température du fût + volumes de CO₂ cibles → pression à régler (`0.9 bar` / PSI selon le toggle).
 - **Eau** : profil source et minéraux affichés et saisis, sans calcul (spec I28).
 
@@ -1863,3 +1867,4 @@ Tenir un court journal des changements notables en fin de fichier.
 - *v27 — Brewlab* : reprise du design system Brewson v26 pour Brewlab (ADR-0007). Corrections de `docs/analyse-migration.md` §3.5 : §8.13 — emojis ✎/🗑 remplacés par les icônes Lucide `Pencil`/`Trash2` ; §8.20 — token inexistant `--text-secondary` remplacé par `--fg-subtle` ; §8.9 — icône `Tasting` unifiée sur `Wine` ; §8.15 — confirmation de suppression en bottom sheet au lieu du dialogue natif ; ordre du document rétabli (§8.12 avant §8.13, §8.17 avant §8.18) et entrées v13/v14, v23/v24 du journal remises dans l'ordre ; §8.18 — timers réécrits (état côté serveur via `StepEvent`, alerte par Web Push, plus d'affirmation sur l'audio en arrière-plan) ; §0 — zone de sécurité `maskable` et variante d'icône dédiée. Alignement sur `docs/spec.md` : §0 bis (portée et correspondance des noms) ; statut `planned` (§4.2, §7, §8.10, §8.17) ; statut non modifiable depuis la sheet d'édition, annulation de la dernière transition (§7, §8.13, §8.17) ; réalisé ≠ prévu sur les ingrédients (§8.15) ; notes par phase (§8.15) ; courbe étalon distincte du profil de régulation, étapes de fermentation BeerXML réelles (§8.16) ; ajouts de fermentation cochables (§8.20) ; uPlot au lieu de Chart.js ; chemins `web/`. Ajouts : §4.5 palette d'automatisation ; §8.21 états des contrôleurs, des actionneurs et des alarmes, bandeau de pilotage, règle UX des actions sur actionneurs, démarrage du profil à l'ensemencement ; §8.22 connectivité de la PWA et hors ligne ; §9 âge des informations ; §12 nouveaux anti-patterns ; §13 skill `design-system`.
 - *v28 — Fermentation observée* : alignement sur la spec v1.1 (I25–I30). §4.5 — tokens de pilotage et d'actionneurs retirés, tokens `--color-plan-*` ajoutés ; §8.16 — la courbe étalon devient le plan de fermentation (consigne en escalier, segments, sortie) ; §8.21 — bandeau de suivi, confirmation d'étape « Régler le STC-1000 », démarrage du suivi, alarmes en warning ; règles de pilotage condensées pour le HERMS (§8.21.6) ; §8.23 — écrans de phase 1 à concevoir.
 - *v29 — Adaptatif et supervision* : ADR-0012. §0 ter — plateformes (iPhone iOS ≥ 18.4, Brave, Firefox) ; §1 — principe 3 élargi au PC, principe 8 ISA-101 ; §4 — états de lot désaturés, suppression de `--color-info/success/warning` et des tokens `--color-link-*`/`--color-plan-*`, couleurs d'alarme réservées par priorité et par thème, `--fg-subtle` et `--fg-danger` conformes 4.5:1, séries de graphique sans teinte d'alarme ; §6.7–§6.8 — classes de fenêtre Material 3 et mises en page canoniques ; §8.3 — feuille adaptative sur `<dialog>`, focus dans le geste, clavier iOS ; §8.4 — `,` et `.` acceptés ; §8.9 — souris et clavier, haptique retiré ; §8.11–§8.14 — rail, tiroir, menu `⋯`, bouton d'en-tête ; §8.18 — session audio ; §8.21 — alarmes ISA-18.2 (priorités, états, sourdine), indicateur analogique ; §8.24 — raccourcis clavier.
+- *v30 — Statut abandonné* : spec §7.1. §4.2 — token `--color-state-abandonne` (neutre) ; §7 — ligne `abandonné` (notes seulement, archivé, exclu de la comparaison) ; §8.10 — badge `ABANDONNÉ` sans point ; §8.13 — suppression limitée aux lots `planned`, action « Abandonner le lot… » avec motif obligatoire ; §3.3 et §8.23 — filtre et option de comparaison.
