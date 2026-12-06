@@ -20,12 +20,17 @@ jobs:
       - uses: cargo-bins/cargo-binstall@main
       - name: Installer cocogitto
         run: cargo binstall -y cocogitto
+      - name: Identité git (cog en a besoin pour ouvrir le dépôt)
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Titre de la PR (devient le message du commit sur main)
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: cog verify "$TITLE"
       - name: Commits de la PR
-        run: cog check "origin/${{ github.base_ref }}..HEAD"
+        # HEAD est le commit de fusion créé par GitHub : on vérifie jusqu'au dernier commit de la PR.
+        run: cog check "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"
 
   secrets:
     name: secrets
