@@ -1,6 +1,6 @@
 # `brew-domain` : modèle, cycle de vie du lot, exécution des étapes — note de conception
 
-- **Statut** : Validée (2026-12-06)
+- **Statut** : Validée (2026-12-06) ; révision du 2026-12-06 à valider (voir « Révision »)
 - **Jalon** : M1
 - **Références** : spec §3.2, §4, §7, §14 (I14), §15 (M1) ; ADR-0014, ADR-0015
 
@@ -17,11 +17,12 @@
 
 ## Interfaces
 
-### Modèle (`model`)
+### Modèle (`model` ; lot, plan, mesures et notes dans `batch`)
 
 - Identifiants : un newtype par entité autour d'un `Uuid` v7 (`BatchId`, `StepId`,
   `RecipeVersionId`…), jamais interchangeables. Générés par le client, pas par le domaine.
-- Instants : `Timestamp` (UTC), crate `time` (décision 1).
+- Instants : `Timestamp` (UTC), crate `time` (décision 1), borné aux années 0000 à 9999
+  (celles que RFC 3339 sait écrire) ; addition vérifiée (`checked_add`), jamais de panique.
 - Recettes (ADR-0014) : `Recipe`, `RecipeVersion { state: Draft | Published, content,
   declared, origin }`, `RecipeContent` et ses lignes (§4.1), quantités en newtypes de
   `brew-core`. Le détail des lignes peut s'affiner en M2 au contact des fixtures.
@@ -51,14 +52,23 @@ pub struct Lifecycle { status, history: Vec<TransitionRecord>, /* dates du §4.3
 pub fn decide(lc: &Lifecycle, cmd: Command, ctx: &Context) -> Result<Decision, LifecycleError>;
 pub fn allows(status: BatchStatus, op: Operation) -> bool;
 pub fn can_delete(status: BatchStatus) -> bool;            // Planned seulement
+pub fn check_delete(status: BatchStatus) -> Result<(), LifecycleError>;
 ```
 
 - `Context` : ce que le serveur sait et que le domaine ne peut pas lire : `now`, profil
   d'équipement choisi, horodatage de la coche « Ensemencement », présence de données de
   brassage.
-- `Decision` : le nouveau `Lifecycle` et la liste des `Effect` à appliquer par le serveur
-  (`SnapshotAndMaterialize`, `GenerateFermentationPlan`, `StopFermentationTracking`,
-  `CloseBatchAlarms`, `ReleaseSensorsAndFermenter`, `RecordCorrection`…).
+- `Decision` : le nouveau `Lifecycle` et la liste des `Effect` à appliquer par le serveur :
+
+  | Commande | Effets |
+  |---|---|
+  | `start_brewday` | `SnapshotAndMaterialize`, `RecordSoftwareVersions` |
+  | `start_fermentation` | `GenerateFermentationPlan`, `ProposeFermentationTracking` |
+  | `abandon` | `StopFermentationTracking`, `CloseBatchAlarms`, `ReleaseSensorsAndFermenter`, `CancelStepDeadlines` |
+  | annuler `start_brewday` | `RecordCorrection`, `DiscardSnapshotsAndPlan` |
+  | annuler `start_fermentation` | `RecordCorrection`, `StopFermentationTracking`, `DiscardFermentationPlan` |
+  | annuler `abandon` | `RecordCorrection`, `RescheduleStepDeadlines`, `ProposeFermentationTracking` si retour en fermentation |
+  | annuler `start_conditioning`, `finish` | `RecordCorrection` |
 - `LifecycleError` porte un `code()` stable, repris tel quel dans les erreurs RFC 9457 (M3) :
   `batch.transition_not_allowed`, `batch.abandon_reason_required`,
   `batch.undo_unavailable`, `batch.equipment_required`, `batch.undo_has_brew_data`,
@@ -73,7 +83,8 @@ pub enum Timer { Idle, Running { since }, Paused, Ended }
 pub struct StepState {
     timer: Timer,
     checked: bool,
-    active: Duration,              // Σ intervalles actifs jusqu'à `now`
+    checked_at: Option<Timestamp>, // date de la coche ; fournit `pitched_at`
+    active: SignedDuration,              // Σ intervalles actifs jusqu'à `now`
     remaining: Option<SignedDuration>, // prévu − actif ; None sans durée prévue
     anomalies: Vec<Anomaly>,       // événements ignorés, avec leur id
 }
@@ -104,9 +115,9 @@ stateDiagram-v2
 |---|---|
 | Statut | Ne change que par `decide` ; toute autre paire (statut, commande) → `transition_not_allowed`, état inchangé |
 | `start_brewday` | Exige un profil d'équipement (`equipment_required`) |
-| `start_fermentation` | `pitched_at` = coche « Ensemencement » si présente, sinon `now` |
+| `start_fermentation` | `pitched_at` = coche « Ensemencement » si elle tombe entre le début du brassage et `now` (horloge du client), sinon `now` |
 | `abandon` | Motif non vide après suppression des espaces ; refusé depuis `Finished` et `Abandoned` |
-| `undo_last` | Annule la dernière entrée de l'historique si c'est une transition avant ; refusé si l'historique est vide ou si sa dernière entrée est déjà une annulation (un seul niveau, I23). Une nouvelle transition avant rouvre la possibilité |
+| `undo_last` | Annule la dernière entrée de l'historique si c'est une transition avant ; refusé si l'historique est vide, si sa dernière entrée est déjà une annulation, ou si elle n'aboutit pas au statut courant (donnée stockée incohérente) (un seul niveau, I23). Une nouvelle transition avant rouvre la possibilité |
 | Annuler `start_brewday` | Refusé s'il existe des données de brassage (`undo_has_brew_data`) : sinon un lot `planned`, supprimable, perdrait des données |
 | Annuler `abandon` | Statut précédent restauré, motif et date effacés ; suivi, capteurs et fermenteur **non** rattachés (proposés, comme après `start_fermentation`) |
 | Annuler `finish` / `start_conditioning` / `start_fermentation` | Statut et date posée par la transition restaurés (`packaged_at`, `pitched_at`) |
@@ -180,3 +191,19 @@ préséance de la coche « Ensemencement » pour `pitched_at`.
 | 5 | Mesures et étapes en `Finished` | Figées comme en `Abandoned` ; notes seules. Un oubli passe par `undo_last` de `finish` |
 
 Reportées dans la spec (§7.1, §7.3).
+
+## Révision (2026-12-06, à valider)
+
+Écarts entre la note validée et l'implémentation, issus du code et de sa revue :
+
+| Point | Changement |
+|---|---|
+| Effets | Liste complète par commande (tableau « Cycle de vie ») ; ajout de `RecordSoftwareVersions`, `CancelStepDeadlines`, `RescheduleStepDeadlines`, `DiscardSnapshotsAndPlan`, `DiscardFermentationPlan` |
+| Annuler `start_fermentation` | Arrête le suivi et efface le plan de fermentation (un nouveau `start_fermentation` le régénère) |
+| `StepState.checked_at` | Ajouté : fournit `pitched_at` au serveur |
+| `check_delete` | Ajouté : renvoie l'erreur `delete_not_planned` |
+| `pitched_at` borné | Coche hors de [début du brassage, `now`] ignorée |
+| `undo_last` | Refusé si l'historique n'aboutit pas au statut courant |
+| `Timestamp` | Années 0000 à 9999, `checked_add` |
+| Nombres du modèle | Tous typés (`Percent`, `Ph`, `Days`…, voir la note `brew-core`) |
+| Modules | Lot, plan, mesures et notes dans `batch` plutôt que `model` |

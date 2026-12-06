@@ -1,6 +1,6 @@
 # `brew-core` : unités et conversions — note de conception
 
-- **Statut** : Validée (2026-12-06)
+- **Statut** : Validée (2026-12-06) ; révision du 2026-12-06 à valider (types ajoutés, voir « Révision »)
 - **Jalon** : M1
 - **Références** : spec §0, §3.2, §6, §15 (M1) ; ADR-0001, ADR-0003
 
@@ -28,6 +28,10 @@ cibles ESP32-C6 n'ont pas de FPU, donc `f32` n'y serait pas plus rapide à préc
 | `Minutes` | | ≥ 0 |
 | `Ebc` / `Srm` | couleur | ≥ 0 |
 | `Ibu`, `MgPerL`, `Co2Volumes` | | ≥ 0 |
+| `Percent` | % (alpha, rendement, atténuation, ABV, concentration) | 0 – 100 |
+| `Ph` | | 0 – 14 |
+| `Days`, `Count` | jours ; nombre d'unités (fractionnaire) | ≥ 0 |
+| `LitersPerHour`, `LitersPerKg`, `JoulesPerKgKelvin` | évaporation ; absorption du grain ; capacité thermique | ≥ 0 |
 
 ```rust
 impl Sg {
@@ -95,3 +99,10 @@ sans `std`), `proptest` (dev).
 
 Aucune : les domaines du tableau sont une proposition, à corriger si une valeur réelle
 en sort (FG d'une bière très sèche, par exemple).
+
+## Révision (2026-12-06, à valider)
+
+La revue de code a montré qu'un `f64` nu dans le modèle (alpha, pH, jours…) laissait passer
+NaN : sérialisé en `null`, il rendait illisible le JSON d'une version (ADR-0014). Tout nombre
+du modèle passe désormais par un type de ce tableau ; d'où les sept types ajoutés
+(`Percent` à `JoulesPerKgKelvin`), sans conversion.
