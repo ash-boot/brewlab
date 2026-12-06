@@ -1,5 +1,9 @@
 # Brewlab — Analyse de l'existant et décisions de cadrage
 
+> **Document historique (2026-12-06).** Il a servi d'entrée à la rédaction de `docs/spec.md` et
+> des ADR, qui priment en cas d'écart. Seuls l'arborescence (§2.4) et les règles de gestion de
+> configuration (§2.5) restent des références à jour.
+>
 > Document d'entrée pour la rédaction de `docs/spec.md`. Il consigne les décisions déjà prises
 > et l'analyse critique de l'ancien projet Brewson (`legacy/`).
 > Statut des points : **[DÉCIDÉ]** = acté, ne pas rediscuter sauf contradiction forte ;
@@ -80,33 +84,36 @@ une fermentation en cours, ni laisser une résistance chauffer sans contrôle.
 - Raison : cibles, profils de compilation et unification des features incompatibles entre
   hôte (`std`) et embarqué (`no_std`).
 
-### 2.4 Arborescence cible — [PROPOSÉ]
+### 2.4 Arborescence cible — [DÉCIDÉ] (spec §3, ADR-0003)
 
 ```
 brewlab/
-├─ Cargo.toml / Cargo.lock / rust-toolchain.toml / deny.toml
+├─ Cargo.toml / Cargo.lock / rust-toolchain.toml / deny.toml   # workspace racine
 ├─ crates/
-│  ├─ brew-core/      # no_std : unités de base, PID, profils, machines à états, bornes de sécurité
-│  ├─ brew-proto/     # no_std : messages MQTT, topics, PROTOCOL_VERSION (feature "std")
-│  ├─ brew-domain/    # std : Recipe, Batch, Measurement, règles métier (pur, sans I/O)
-│  ├─ brew-import/    # BeerXML / BeerJSON / Brewfather → brew-domain
-│  ├─ brew-sim/       # modèles thermiques (frigo, HLT, maische), boucle fermée simulée
+│  ├─ brew-core/      # no_std : unités, défaut de sonde ; phase 2 : PID, exécuteur, safety/
+│  ├─ brew-proto/     # no_std (+ feature std) : messages MQTT, topics, PROTOCOL_VERSION
+│  ├─ brew-domain/    # std, pur : recettes, catalogue, lots, plan, calculs, comparaison
+│  ├─ brew-import/    # BeerXML / BeerJSON Brewfather → brew-domain
 │  ├─ brew-server/    # axum + sqlx + rumqttc (adapters uniquement)
 │  ├─ brew-web/       # Leptos CSR (wasm32)
-│  └─ brew-cli/
-├─ firmware/
-│  ├─ ferm-controller/    # esp-hal + embassy (workspace séparé)
-│  └─ herms-controller/
-├─ hardware/          # KiCad par carte, révisions rev-A, rev-B…
+│  ├─ brew-cli/       # import, calculs, provisioning (jamais de flash)
+│  └─ brew-sim/       # phase 2 : modèles thermiques HLT + maische
+├─ firmware/          # un workspace Cargo par firmware (toolchain, cible, Cargo.lock propres)
+│  ├─ sensor-node/        # phase 1 : DS18B20 en lecture seule, publication MQTT
+│  └─ herms-controller/   # phase 2
+├─ hardware/          # phase 2 : KiCad par carte, révisions rev-A, rev-B…
 ├─ web/               # manifest, sw.js, icônes, polices, styles/tokens.css
 ├─ deploy/            # docker-compose, Dockerfile, Mosquitto (ACL), .env.example
 ├─ migrations/        # sqlx, forward-only
 ├─ fixtures/          # exports de recettes réels, golden files du protocole
-├─ legacy/            # Brewson : SPEC.md, DESIGN_SYSTEM.md, CLAUDE.md (lecture seule)
+├─ legacy/            # Brewson (lecture seule)
 └─ docs/
    ├─ spec.md / design-system.md / protocol.md
-   └─ adr/
+   ├─ adr/ / design/  # ADR ; notes de conception par composant
+   └─ safety/         # phase 2 : analyse de risques, essais
 ```
+
+Un dossier n'est créé qu'au jalon qui le remplit (crates de phase 2 en M7).
 
 ### 2.5 Règles de gestion de configuration — [DÉCIDÉ sauf mention]
 
@@ -114,9 +121,9 @@ brewlab/
 - Crates `esp-*` épinglées en version exacte (API partiellement `unstable`).
 - CI : `cargo fmt --check`, `clippy -D warnings`, `cargo deny check`, tests, build firmware
   pour la cible ; jobs filtrés par chemin.
-- Tags par composant : `server/vX.Y.Z`, `fw-ferm/vX.Y.Z`, `hw-ferm/rev-X`.
+- Tags par composant : `server/vX.Y.Z`, `fw-sensor/vX.Y.Z`, `fw-herms/vX.Y.Z`, `hw-herms/rev-X` (ADR-0004).
 - Le firmware embarque version, commit, révision de carte et `PROTOCOL_VERSION`, et les publie
-  au démarrage. Le serveur refuse de piloter un contrôleur au protocole incompatible.
+  au démarrage. Le serveur ignore un appareil au protocole incompatible et le signale.
 - Chaque lot enregistre les versions serveur et firmware utilisées.
 - **Secrets :**
   - serveur : variables d'environnement (twelve-factor), secrets en fichiers montés, jamais dans git ;
@@ -543,7 +550,11 @@ pas chaque ligne, mais il doit comprendre chaque logique et valide les décision
 - Ne jamais pousser, fusionner, ni contourner un hook : Fab s'en charge.
 - Si un hook échoue : corriger la cause, ne pas le contourner.
 
-## 10. Questions ouvertes pour l'interview
+## 10. Questions ouvertes pour l'interview — tranchées
+
+> Toutes tranchées dans la spec (§2 et §17) : 1 → I4, 2 → I10, 3 → Leptos (ADR-0020 à venir),
+> 4 → éditeur en v1 et formules §6, 5 → fichiers exportés (I2), 6 → I9 (M7), 7 → spec §17,
+> 8 → jalon M7, 9 → spec §12, 10 → I11. Liste conservée pour l'historique.
 
 1. Microcontrôleur : ESP32-C6 (RISC-V, toolchain stable, 802.15.4 pour plus tard) ou ESP32-S3
    (plus de RAM et de GPIO pour un écran) ?
