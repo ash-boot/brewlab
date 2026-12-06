@@ -1,9 +1,15 @@
 from_latest_tag = false
+# Scopes autorisés : liste de CLAUDE.md. Un commit sans scope reste accepté.
+scopes = ["core", "proto", "domain", "import", "server", "web", "cli", "sim",
+          "fw-sensor", "fw-herms", "hw", "adr", "ci", "claude"]
+# Tags par composant (ADR-0004) : server/vX.Y.Z, fw-sensor/vX.Y.Z.
+tag_prefix = "v"
+monorepo_version_separator = "/"
 ignore_merge_commits = false
 ignore_fixup_commits = false
 disable_changelog = false
 disable_bump_commit = false
-generate_mono_repository_global_tag = true
+generate_mono_repository_global_tag = false
 generate_mono_repository_package_tags = true
 branch_whitelist = []
 pre = "alpha.*"
@@ -23,3 +29,11 @@ path = "CHANGELOG.md"
 authors = []
 
 [bump_profiles]
+
+# Composants versionnés (ADR-0004). fw-herms et hw-herms s'ajoutent en phase 2.
+[monorepo.packages.server]
+path = "crates"
+include = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+
+[monorepo.packages.fw-sensor]
+path = "firmware/sensor-node"
