@@ -1,6 +1,6 @@
 # `brew-core` : unités et conversions — note de conception
 
-- **Statut** : Validée (2026-12-06) ; révision du 2026-12-06 à valider (types ajoutés, voir « Révision »)
+- **Statut** : Validée (2026-12-06), révision comprise
 - **Jalon** : M1
 - **Références** : spec §0, §3.2, §6, §15 (M1) ; ADR-0001, ADR-0003
 
@@ -100,7 +100,7 @@ sans `std`), `proptest` (dev).
 Aucune : les domaines du tableau sont une proposition, à corriger si une valeur réelle
 en sort (FG d'une bière très sèche, par exemple).
 
-## Révision (2026-12-06, à valider)
+## Révision (2026-12-06, validée)
 
 La revue de code a montré qu'un `f64` nu dans le modèle (alpha, pH, jours…) laissait passer
 NaN : sérialisé en `null`, il rendait illisible le JSON d'une version (ADR-0014). Tout nombre

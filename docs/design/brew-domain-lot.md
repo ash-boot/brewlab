@@ -1,6 +1,6 @@
 # `brew-domain` : modèle, cycle de vie du lot, exécution des étapes — note de conception
 
-- **Statut** : Validée (2026-12-06) ; révision du 2026-12-06 à valider (voir « Révision »)
+- **Statut** : Validée (2026-12-06), révision comprise
 - **Jalon** : M1
 - **Références** : spec §3.2, §4, §7, §14 (I14), §15 (M1) ; ADR-0014, ADR-0015
 
@@ -192,7 +192,7 @@ préséance de la coche « Ensemencement » pour `pitched_at`.
 
 Reportées dans la spec (§7.1, §7.3).
 
-## Révision (2026-12-06, à valider)
+## Révision (2026-12-06, validée)
 
 Écarts entre la note validée et l'implémentation, issus du code et de sa revue :
 
