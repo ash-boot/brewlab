@@ -217,7 +217,7 @@ Measurement (id, batch_id, kind, value, measured_at, source, sensor_id?, calibra
 Telemetry (sensor_id, ts, value, raw?)
 FermentationPlan (batch_id, version, segments[], current, current_since, origin: generated|edited)
 BatchEvent (id, batch_id, kind, occurred_at, notes, origin: user|system)
-Note (id, batch_id, step_id? | phase?, occurred_at, content)
+Note (id, batch_id, kind: General|Tasting, step_id? | phase?, occurred_at, content)
 Correction (id, entity, entity_id, field, old, new, at, reason?)
 Alarm (id, batch_id?, sensor_id?, code, priority, raised_at, cleared_at?, acked_at?,
        shelved_until?)
@@ -229,6 +229,8 @@ PushSubscription (id, endpoint, keys, created_at, last_ok_at?)
 - Écarts (I13) : remplacer Citra par Mosaic = renseigner `actual` du `PlannedStep` ; la recette
   n'est pas touchée. Les minéraux réellement ajoutés sont des `actual` des étapes d'eau.
 - Suppression logique (`deleted_at`) + `Correction`, jamais physique.
+- Notes de dégustation : `Note` de `kind = Tasting`, texte libre, possibles dans tout statut
+  (dont `terminé`) ; pas de critères ni de score structurés en phase 1.
 - La télémétrie n'est jamais recopiée en mesure ; un point peut être **épinglé** comme mesure
   (ex. OG lue à l'iSpindel).
 
@@ -453,6 +455,7 @@ plan en escalier, cibles OG/FG, pression si disponible ; en jours depuis l'ensem
 | Températures | Frappe, paliers (réel), ensemencement ; par segment de fermentation : min / moy / max |
 | Durées | Paliers, ébullition, chaque segment de fermentation, jours jusqu'à densité stable |
 | Ingrédients et eau | Substitutions et quantités réelles, profil d'eau et minéraux |
+| Dégustation | Notes `Tasting` de chaque lot, datées en jours depuis l'ensemencement (texte, non calculé) |
 
 - Les lots `abandonné` sont exclus par défaut ; une option les inclut, marqués comme tels.
 - Une donnée absente s'affiche « — », jamais estimée.

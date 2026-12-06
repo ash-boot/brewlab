@@ -21,7 +21,7 @@
 
 - Identifiants : un newtype par entité autour d'un `Uuid` v7 (`BatchId`, `StepId`,
   `RecipeVersionId`…), jamais interchangeables. Générés par le client, pas par le domaine.
-- Instants : `Timestamp` (UTC). Crate `time` (voir questions ouvertes).
+- Instants : `Timestamp` (UTC), crate `time` (décision 1).
 - Recettes (ADR-0014) : `Recipe`, `RecipeVersion { state: Draft | Published, content,
   declared, origin }`, `RecipeContent` et ses lignes (§4.1), quantités en newtypes de
   `brew-core`. Le détail des lignes peut s'affiner en M2 au contact des fixtures.
@@ -31,6 +31,9 @@
 - Mesures : `MeasurementValue::Gravity(Sg) | Temperature(Celsius) | Ph(f64) |
   Pressure(Bar) | Volume(Liters) | Mass(Kilograms)` : le type de la valeur suit le `kind`,
   une SG ne peut pas porter des °C.
+- Notes : `Note { id, batch_id, kind: NoteKind, step | phase, occurred_at, content }`,
+  `NoteKind` ∈ `General`, `Tasting`. Une note de dégustation est un texte libre, permis dans
+  tout statut comme les autres notes ; elle sera listée par lot dans la comparaison (M6).
 
 ### Cycle de vie du lot (`batch::lifecycle`)
 
@@ -114,7 +117,7 @@ Opérations par statut (`allows`) :
 | Opération | Planned | Brewday | Fermentation | Conditioning | Finished | Abandoned |
 |---|---|---|---|---|---|---|
 | Événement d'étape, `actual`, mesure | — | ✓ | ✓ | ✓ | — | — |
-| Note | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Note (`General` ou `Tasting`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Suppression du lot | ✓ | — | — | — | — | — |
 
 ### Étape
