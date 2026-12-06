@@ -1,6 +1,6 @@
 # ADR-0013 — SQLite (WAL) via sqlx, migrations forward-only
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-12-06
 - **Décideur** : Fabien
 - **Source** : `docs/spec.md` §3.3, §12 (I12) ; ADR-0004 (décision 8) ; ADR-0007 (SQLite WAL gardé)
