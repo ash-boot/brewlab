@@ -45,7 +45,8 @@ pub struct CalcParams {
 }
 
 pub fn gaps(declared: &DeclaredTargets, calc: &RecipeCalc) -> Vec<Gap>;
-pub fn resolve(declared: &DeclaredTargets, calc: &RecipeCalc) -> ResolvedTargets;
+pub fn resolve(declared: &DeclaredTargets, calc: &RecipeCalc, params: &CalcParams)
+    -> ResolvedTargets;
 
 pub fn mash_yield(measured: &Extract, content: &RecipeContent) -> Result<Percent, CalcError>;
 pub fn brewhouse_yield(measured: &Extract, content: &RecipeContent, trub_loss: Liters)
@@ -154,3 +155,14 @@ pré-ébullition exact au centilitre.
 | 1 | Plusieurs levures | Atténuation la plus élevée : elle fixe la fin de fermentation |
 | 2 | Modèle d'IBU avant les relevés | Utilisé, marqué « non calibrée » |
 | 3 | Houblon en premier moût | Comme une ébullition de durée totale, sans majoration |
+
+## Précisions d'implémentation (2026-12-13, à valider)
+
+| Point | Choix |
+|---|---|
+| `resolve()` reçoit aussi `CalcParams` | L'efficacité du lot vient du profil quand la recette n'en déclare pas |
+| ABV du lot non déclaré | Calculé sur les OG et FG retenues, pour que les trois valeurs soient cohérentes |
+| Frappe au-dessus de 100 °C | `OutOfRange` : l'empâtage est trop épais pour atteindre le palier |
+| FG mesurée sous 1,000 | Atténuation apparente bornée à 100 % |
+| Rendement mesuré au-dessus de 100 % | `OutOfRange` : la mesure est fausse |
+| `ParsedRecipe::calc_params()` | Ajouté à `brew-import` : paramètres tirés du fichier, pour l'aperçu |
