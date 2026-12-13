@@ -137,7 +137,13 @@ proptest! {
             // Invariants des dates.
             prop_assert_eq!(lc.abandoned_at().is_some(), lc.status() == S::Abandoned);
             prop_assert_eq!(lc.abandon_reason().is_some(), lc.status() == S::Abandoned);
-            prop_assert_eq!(lc.packaged_at().is_some(), lc.status() == S::Finished);
+            // En fût dès la garde ; un lot abandonné garde la date s'il y était.
+            let en_fut = match lc.status() {
+                S::Conditioning | S::Finished => true,
+                S::Abandoned => lc.history().last().is_some_and(|r| r.from == S::Conditioning),
+                _ => false,
+            };
+            prop_assert_eq!(lc.packaged_at().is_some(), en_fut);
             if matches!(lc.status(), S::Fermentation | S::Conditioning | S::Finished) {
                 prop_assert!(lc.pitched_at().is_some());
             }
@@ -371,10 +377,44 @@ fn undo_abandon_restaure_sans_relancer_le_suivi() {
 }
 
 #[test]
-fn undo_finish_efface_packaged_at() {
-    let d = decide(&lot_en(S::Finished), Command::UndoLast, &ctx(9)).unwrap();
+fn passage_en_garde_met_en_fut_et_libere_le_fermenteur() {
+    let d = decide(
+        &lot_en(S::Fermentation),
+        Command::StartConditioning,
+        &ctx(9),
+    )
+    .unwrap();
     assert_eq!(d.lifecycle.status(), S::Conditioning);
+    assert_eq!(d.lifecycle.packaged_at(), Some(ts(9)));
+    assert_eq!(
+        d.effects,
+        vec![
+            Effect::StopFermentationTracking,
+            Effect::CloseBatchAlarms,
+            Effect::ReleaseSensorsAndFermenter,
+        ]
+    );
+}
+
+#[test]
+fn undo_start_conditioning_efface_packaged_at_et_propose_le_suivi() {
+    let d = decide(&lot_en(S::Conditioning), Command::UndoLast, &ctx(9)).unwrap();
+    assert_eq!(d.lifecycle.status(), S::Fermentation);
     assert_eq!(d.lifecycle.packaged_at(), None);
+    assert!(d.lifecycle.pitched_at().is_some());
+    assert!(d.effects.contains(&Effect::ProposeFermentationTracking));
+    assert!(!d.effects.contains(&Effect::GenerateFermentationPlan));
+}
+
+#[test]
+fn finish_et_son_annulation_gardent_packaged_at() {
+    let garde = lot_en(S::Conditioning);
+    let fini = decide(&garde, Command::Finish, &ctx(9)).unwrap();
+    assert_eq!(fini.lifecycle.packaged_at(), garde.packaged_at());
+    assert!(fini.effects.is_empty());
+    let annule = decide(&fini.lifecycle, Command::UndoLast, &ctx(10)).unwrap();
+    assert_eq!(annule.lifecycle.status(), S::Conditioning);
+    assert_eq!(annule.lifecycle.packaged_at(), garde.packaged_at());
 }
 
 #[test]

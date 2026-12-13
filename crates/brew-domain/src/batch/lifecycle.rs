@@ -22,7 +22,7 @@ pub enum BatchStatus {
     Planned,
     Brewday,
     Fermentation,
-    /// Garde.
+    /// Garde : carbonatation puis garde en fût (spec I34).
     Conditioning,
     /// Terminé.
     Finished,
@@ -290,11 +290,16 @@ fn forward(
                 Effect::ProposeFermentationTracking,
             ]
         }
-        Transition::StartConditioning => vec![],
-        Transition::Finish => {
+        // Mise en fût (spec I34) : la bière quitte le fermenteur.
+        Transition::StartConditioning => {
             next.packaged_at = Some(ctx.now);
-            vec![]
+            vec![
+                Effect::StopFermentationTracking,
+                Effect::CloseBatchAlarms,
+                Effect::ReleaseSensorsAndFermenter,
+            ]
         }
+        Transition::Finish => vec![],
         Transition::Abandon => {
             let reason = reason.as_deref().unwrap_or("").trim();
             if reason.is_empty() {
@@ -367,8 +372,12 @@ fn undo(lc: &Lifecycle, ctx: &Context) -> Result<Decision, LifecycleError> {
                 Effect::DiscardFermentationPlan,
             ]);
         }
-        Transition::StartConditioning => {}
-        Transition::Finish => next.packaged_at = None,
+        Transition::StartConditioning => {
+            next.packaged_at = None;
+            // Capteurs et fermenteur ne sont pas rattachés d'office (spec §7.1).
+            effects.push(Effect::ProposeFermentationTracking);
+        }
+        Transition::Finish => {}
         Transition::Abandon => {
             next.abandoned_at = None;
             next.abandon_reason = None;
