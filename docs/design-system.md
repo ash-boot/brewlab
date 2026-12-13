@@ -1375,6 +1375,7 @@ Avant d'appeler `POST /batches/{id}/transitions`, une bottom sheet de confirmati
 
 - Bouton `Confirmer` (primary) : appelle `POST /batches/{id}/transitions` avec la transition demandée. Les effets (matérialisation du plan, `pitched_at`, plan de fermentation, `packaged_at`) sont définis par la spec §7.1, pas par l'interface.
   - `Passer en Fermentation` enchaîne sur la sheet « Démarrer le suivi ? » (§8.21.4).
+  - `Passer en Garde` précise dans la confirmation : « La bière passe en fût. Le suivi s'arrête et le fermenteur est libéré. » (spec I34)
 - Bouton `Annuler` (ghost) : ferme sans action.
 
 ---
@@ -1868,3 +1869,4 @@ Tenir un court journal des changements notables en fin de fichier.
 - *v28 — Fermentation observée* : alignement sur la spec v1.1 (I25–I30). §4.5 — tokens de pilotage et d'actionneurs retirés, tokens `--color-plan-*` ajoutés ; §8.16 — la courbe étalon devient le plan de fermentation (consigne en escalier, segments, sortie) ; §8.21 — bandeau de suivi, confirmation d'étape « Régler le STC-1000 », démarrage du suivi, alarmes en warning ; règles de pilotage condensées pour le HERMS (§8.21.6) ; §8.23 — écrans de phase 1 à concevoir.
 - *v29 — Adaptatif et supervision* : ADR-0012. §0 ter — plateformes (iPhone iOS ≥ 18.4, Brave, Firefox) ; §1 — principe 3 élargi au PC, principe 8 ISA-101 ; §4 — états de lot désaturés, suppression de `--color-info/success/warning` et des tokens `--color-link-*`/`--color-plan-*`, couleurs d'alarme réservées par priorité et par thème, `--fg-subtle` et `--fg-danger` conformes 4.5:1, séries de graphique sans teinte d'alarme ; §6.7–§6.8 — classes de fenêtre Material 3 et mises en page canoniques ; §8.3 — feuille adaptative sur `<dialog>`, focus dans le geste, clavier iOS ; §8.4 — `,` et `.` acceptés ; §8.9 — souris et clavier, haptique retiré ; §8.11–§8.14 — rail, tiroir, menu `⋯`, bouton d'en-tête ; §8.18 — session audio ; §8.21 — alarmes ISA-18.2 (priorités, états, sourdine), indicateur analogique ; §8.24 — raccourcis clavier.
 - *v30 — Statut abandonné* : spec §7.1. §4.2 — token `--color-state-abandonne` (neutre) ; §7 — ligne `abandonné` (notes seulement, archivé, exclu de la comparaison) ; §8.10 — badge `ABANDONNÉ` sans point ; §8.13 — suppression limitée aux lots `planned`, action « Abandonner le lot… » avec motif obligatoire ; §3.3 et §8.23 — filtre et option de comparaison.
+- *v31 — Mise en fût au passage en garde* : spec I34. §8.17 — la confirmation « Passer en Garde » annonce la mise en fût, l'arrêt du suivi et la libération du fermenteur.

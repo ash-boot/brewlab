@@ -1,13 +1,14 @@
 # Brewlab — Spécification
 
-> Statut : **v1.2 — à valider par Fabien** (2026-12-06). Recentrage : la fermentation est
+> Statut : **v1.3 — à valider par Fabien** (2026-12-13). v1.2, recentrage : la fermentation est
 > observée, plus régulée ; Brewlab remplace Brewfather (phase 1), puis pilote le HERMS (phase 2).
+> v1.3 : mise en fût au passage en garde, densité stable précisée, saisies tardives, M5 découpé.
 >
 > Sources : `docs/analyse-migration.md` (« l'analyse »), `legacy/`, interviews.
 > **[DÉCIDÉ]** = repris de l'analyse sans rediscussion ; **Ix** = décision d'interview (§2) ;
 > **[À VÉRIFIER — Mx]** = hypothèse à confirmer au jalon indiqué.
 >
-> Documents compagnons : `docs/design-system.md` (v27), `docs/protocol.md` (contrat MQTT, §11.3),
+> Documents compagnons : `docs/design-system.md` (v31), `docs/protocol.md` (contrat MQTT, §11.3),
 > `docs/safety/` (phase 2).
 
 ---
@@ -17,7 +18,7 @@
 - **Unités canoniques** (stockage, calculs, protocole) : SG, °C, bar, L, kg (fermentables),
   g (houblons, sels, misc solides), mL (liquides), min, EBC, IBU, mg/L, volumes de CO₂.
   Newtypes Rust dans `brew-core`. Aucune colonne « unité » en base ; °P, °F, psi, gal, SRM
-  sont des conversions d'affichage.
+  sont des conversions d'affichage. Les pressions sont **relatives** (manomètre).
 - **Temps** : UTC en base, affichage Europe/Paris. Durées métier relatives (jours depuis
   l'ensemencement, minutes depuis le début d'étape).
 - **Identifiants** : UUIDv7 générés par le client à toute création (clé d'idempotence).
@@ -86,7 +87,7 @@ Topologie, analyse de risques, schéma de puissance, simulation, firmware de ré
 | I19 | iSpindel | Angle brut stocké, SG recalculée par Brewlab avec une calibration datée |
 | I21 | Réimport | Même nom normalisé → « nouvelle version de X » ; hash identique → « déjà importée » |
 | I23 | Retour de statut | Annulation de la dernière transition seulement, journalisée |
-| I24 | « Densité stable » | Moyenne glissante 6 h, max − min ≤ 0,001 sur 48 h ; paramétrable par segment |
+| I24 | « Densité stable » | Moyenne glissante 6 h, max − min ≤ 0,001 sur 48 h, avec assez de points et une baisse suffisante depuis l'OG (§8.1) ; paramétrable par segment |
 | I25 | Fermentation | Brewbuilt X3 refroidi par un Jointech G20, régulé par un STC-1000 hors Brewlab. Brewlab observe et guide ; **aucun actionneur de fermentation** |
 | I26 | Frigo | Carbonatation en fût uniquement ; ni piloté ni surveillé |
 | I27 | Remplacer Brewfather | Éditeur, catalogue, carbonatation ; pas de reprise d'historique |
@@ -96,6 +97,7 @@ Topologie, analyse de risques, schéma de puissance, simulation, firmware de ré
 | I31 | Plateformes | iPhone (web app installée, iOS ≥ 18.4) ; PC : Firefox et Brave |
 | I32 | Mise en page | Adaptative selon la largeur de fenêtre (classes Material 3), interaction selon le pointeur |
 | I33 | Supervision | Principes ISA-101 (affichage normal neutre, couleur réservée à l'anormal) et gestion des alarmes ISA-18.2 (priorité par conséquence et délai, rationalisation) |
+| I34 | Mise en fût | Au passage en garde : la bière quitte le fermenteur, carbonate en fût au frigo, puis garde en fût |
 
 Les numéros I5–I7, I17, I18, I20 et I22 (régulation de la fermentation) sont caducs.
 
@@ -217,7 +219,8 @@ Measurement (id, batch_id, kind, value, measured_at, source, sensor_id?, calibra
              step_id? | phase?, deleted_at?)
 Telemetry (sensor_id, ts, value, raw?)
 FermentationPlan (batch_id, version, segments[], current, current_since, origin: generated|edited)
-BatchEvent (id, batch_id, kind, occurred_at, notes, origin: user|system)
+BatchEvent (id, batch_id, kind, occurred_at, notes, origin: user|system,
+            evidence?)                 -- décision automatique : valeurs, calibration, condition
 Note (id, batch_id, kind: General|Tasting, step_id? | phase?, occurred_at, content)
 Correction (id, entity, entity_id, field, old, new, at, reason?)
 Alarm (id, batch_id?, sensor_id?, code, priority, raised_at, cleared_at?, acked_at?,
@@ -229,7 +232,10 @@ PushSubscription (id, endpoint, keys, created_at, last_ok_at?)
   `Manual, Hydrometer, Refractometer, ISpindel, Sensor`.
 - Écarts (I13) : remplacer Citra par Mosaic = renseigner `actual` du `PlannedStep` ; la recette
   n'est pas touchée. Les minéraux réellement ajoutés sont des `actual` des étapes d'eau.
-- Suppression logique (`deleted_at`) + `Correction`, jamais physique.
+- Suppression logique (`deleted_at`) + `Correction`, jamais physique. Une mesure ne se modifie
+  pas : on la supprime avec un motif et on en saisit une autre.
+- Un capteur n'est affecté qu'à un lot à la fois : fenêtres `SensorAssignment` sans
+  chevauchement, garanti par la base.
 - Notes de dégustation : `Note` de `kind = Tasting`, texte libre, possibles dans tout statut
   (dont `terminé`) ; pas de critères ni de score structurés en phase 1.
 - La télémétrie n'est jamais recopiée en mesure ; un point peut être **épinglé** comme mesure
@@ -286,7 +292,14 @@ Un changement de parser ne modifie jamais une version existante (`brew-cli repar
 - Ajout de lignes depuis le catalogue (propriétés copiées, modifiables sur la ligne) ou en
   saisie libre.
 - Calculs du §6 recalculés à chaque modification, côté client (même code wasm que le serveur).
-- Mise à l'échelle sur un `EquipmentProfile` et un volume cible.
+- Mise à l'échelle sur un `EquipmentProfile` et un volume cible [PROPOSÉ, à confirmer en M6] :
+
+  | Change | Ne change pas |
+  |---|---|
+  | Grains : selon le volume et l'efficacité | Durées, températures, jours de dry hop |
+  | Sucres, houblons, levures, divers, sels : selon le volume | Alpha, rendement, couleur, atténuation |
+  | Volumes d'eau : recalculés (§6) | Cibles déclarées : OG, FG, couleur, IBU |
+
 - `publish` fige la version. En ligne uniquement (hors file hors ligne).
 
 ### 5.3 Catalogue
@@ -295,6 +308,9 @@ Fermentables (couleur, rendement, type), houblons (alpha, forme), levures (atté
 de température), misc. Alimenté par les imports (proposition au commit) et la saisie manuelle ;
 import d'un fichier d'ingrédients BeerXML possible. Archivage, jamais de suppression d'un
 ingrédient référencé.
+
+Ingrédient connu mais valeurs différentes à l'import (alpha d'une nouvelle récolte) : la recette
+garde ses valeurs, l'aperçu signale l'écart, le catalogue ne change que si Fabien le demande.
 
 ---
 
@@ -308,12 +324,15 @@ Formules complètes, unités et conventions : ADR-0017.
 | FG | 1 + (OG − 1) × (1 − atténuation apparente) | ±0,003 |
 | ABV | `(OG − FG) × 131,25` | ±0,1 % |
 | IBU | Tinseth ; hopstand : Tinseth corrigé par la température, calibré sur Brewfather ; marquée « non calibrée » avant calibration | ±15 % |
-| Couleur | Morey sur le volume après ébullition, en EBC | ±15 % |
+| Couleur | Morey sur le volume après ébullition, en EBC | ±5 % |
 | Volumes | Pré-ébullition = (fermenteur + trub) / (1 − contraction) + évaporation × durée ; rinçage = eau totale − empâtage, au minimum 0 ; pertes : `EquipmentProfile` | Exact sur les exports Brewfather |
 | Frappe | Palmer, puis correction par la capacité thermique et la température initiale de la cuve ; première infusion seulement | Citra, sans cuve : ±0,5 °C de 73,2 °C |
 | Rendement d'empâtage / de brassage | Extrait mesuré (V × SG × °P / 100, pré-ébullition / fermenteur, sucres ajoutés déduits) ÷ extrait potentiel des grains | Exact sur un jeu de test calculé à la main |
 | Atténuation apparente | (OG − FG) / (OG − 1) | Exact |
 | Carbonatation | Pression d'équilibre f(température, vol. CO₂), ajustement de la table Zahm & Nagel ; sert au fût et à la soupape de spunding du X3 (ADR-0026, M6) | ±0,1 bar de la table |
+
+Les critères ci-dessus testent le code sur les fixtures. L'écart ci-dessous est un signal pour
+l'utilisateur, plus large car une recette importée peut venir d'un autre outil.
 
 Écart calculé vs déclaré (non bloquant) : OG ±0,003, FG ±0,003, IBU ±15 %, couleur ±20 %,
 affiché à l'aperçu d'import et sur la fiche recette.
@@ -333,16 +352,19 @@ planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation 
 |---|---|---|
 | `start_brewday` | recette publiée, `EquipmentProfile` choisi | snapshots, matérialisation du plan, versions logicielles |
 | `start_fermentation` | — | `pitched_at` = coche « Ensemencement » sinon maintenant ; `FermentationPlan` généré ; propose de démarrer le suivi (§8) |
-| `start_conditioning` | — | pression de carbonatation affichée pour la température du fût |
-| `finish` | — | `packaged_at` |
+| `start_conditioning` | — | mise en fût (I34) : `packaged_at` ; suivi de fermentation arrêté ; alarmes du lot closes ; capteurs et fermenteur libérés ; pression de carbonatation affichée pour la température du fût |
+| `finish` | — | lot archivé ; la date est dans l'historique des transitions |
 | `abandon` | motif non vide ; statut non terminal | `abandoned_at`, `abandon_reason` ; suivi de fermentation arrêté ; alarmes du lot closes ; affectations de capteurs et fermenteur libérés ; décomptes annulés |
-| `undo_last` (I23) | dernière transition seulement, un seul niveau ; annuler `start_brewday` est refusé si le lot a des données de brassage (on l'abandonne) | état restauré, `Correction`. Après un `abandon`, le suivi n'est pas relancé : il est proposé, comme après `start_fermentation` |
+| `undo_last` (I23) | dernière transition seulement, un seul niveau ; annuler `start_brewday` est refusé si le lot a des données de brassage (on l'abandonne) | état restauré, `Correction`. Après un `abandon` ou un `start_conditioning`, le suivi n'est pas relancé : il est proposé, comme après `start_fermentation` |
 
 - Le statut ne change **que** par ces transitions.
 - Plusieurs lots actifs possibles ; un fermenteur ne porte qu'un lot à la fois.
 - `abandonné` garde tout l'historique (mesures, courbes, notes) : un brassin raté s'analyse.
   Les notes restent possibles ; les mesures et les étapes sont figées. Même règle pour
   `terminé` : une saisie oubliée passe par `undo_last` de `finish`.
+- **Saisie tardive** : une saisie hors ligne arrivée après la clôture (`terminé`, `abandonné`)
+  est acceptée si son horodatage précède la clôture. Sinon `409` : l'app propose de la
+  supprimer, ou d'annuler la clôture puis de la renvoyer.
 - `planned` n'accepte ni mesure ni événement d'étape (l'analyse d'eau va dans le profil
   d'eau) : un lot `planned` ne contient jamais de données de brassage.
 - **Suppression d'un lot** : définitive, autorisée seulement en `planned` (aucune donnée de
@@ -371,7 +393,8 @@ planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation 
   deux n'est pas compté (ADR-0015).
 - L'ordonnanceur envoie un Web Push à l'échéance (et à t − 60 s si l'étape dure > 5 min).
 - `received_at − client_ts > 5 min` pour un événement émis en ligne → avertissement ;
-  l'horodatage client est conservé.
+  l'horodatage client est conservé. `client_ts` en avance de plus de 5 min sur `received_at` :
+  même avertissement, en ligne ou non.
 
 ---
 
@@ -384,7 +407,8 @@ compare au plan et prévient. Une panne de Brewlab ne fait perdre que des notifi
 
 ```
 Segment { name, setpoint, exit: Duration(d) | GravityBelow(sg)
-          | GravityStable{window_h: 48, delta: 0.001, smoothing_h: 6} | Manual,
+          | GravityStable{window_h: 48, delta: 0.001, smoothing_h: 6,
+                          min_coverage: 0.8, max_gap_h: 2, min_drop: 0.5} | Manual,
           exit_timeout?, pressure_alarm_bar? }
 ```
 
@@ -397,9 +421,18 @@ Segment { name, setpoint, exit: Duration(d) | GravityBelow(sg)
   rattacher au lot).
 - Les conditions sont évaluées par le serveur (fonction pure de `brew-domain`) à chaque point.
   iSpindel muet > 2 h : la condition de densité n'est pas évaluée, le segment continue.
+- **Densité stable** : toutes ces conditions sont requises.
+
+  | Condition | Raison |
+  |---|---|
+  | max − min ≤ 0,001 sur 48 h, après moyenne glissante de 6 h | Définition (I24) |
+  | Au moins 80 % des heures de la fenêtre ont un point | Pas de conclusion sur des données trop rares |
+  | Aucun trou de plus de 2 h ; sinon la fenêtre repart après le trou | La densité a pu bouger sans être vue |
+  | Densité descendue d'au moins 50 % de la baisse prévue (OG mesurée, sinon cible, moins FG cible) | Avant le départ de la fermentation, ou avec un iSpindel bloqué, la densité est stable aussi |
 - **Changement d'étape (I30)** : condition atteinte (ou `exit_timeout`) → Web Push « Régler le
   STC-1000 à X °C » ; le segment suivant ne commence qu'à la confirmation (PWA), qui crée un
-  `BatchEvent`.
+  `BatchEvent`. Un `BatchEvent` système garde la preuve de la condition atteinte : densités,
+  calibration, seuils (`evidence`).
 
 ### 8.2 Alarmes
 
@@ -437,8 +470,9 @@ plan en escalier, cibles OG/FG, pression si disponible ; en jours depuis l'ensem
 
 - ESP32-C6, embassy ; DS18B20 dans le doigt de gant du X3, calibrée au point de glace (offset) ;
   capteur de pression optionnel.
-- Lecture toutes les 10 s, publication `telemetry` toutes les 30 s ; file bornée (512 points)
-  pendant les coupures, les plus anciens perdus en premier.
+- Lecture toutes les 10 s, publication `telemetry` toutes les 30 s ; file bornée (512 points,
+  environ 4 h pour une sonde) pendant les coupures, les plus anciens perdus en premier. File en
+  RAM : perdue au redémarrage du nœud.
 - Aucune sortie, aucune commande reçue. Watchdog matériel : redémarrage.
 - Sans heure SNTP valide, les points ne sont pas horodatés et sont abandonnés.
 - Configuration (identifiants, CA, `device_id`) écrite au provisioning par `brew-cli`.
@@ -448,7 +482,7 @@ plan en escalier, cibles OG/FG, pression si disponible ; en jours depuis l'ensem
 ## 9. Comparaison des lots (I29)
 
 - Sélection de 2 lots ou plus d'une même `Recipe` (versions différentes signalées, avec le
-  diff des recettes).
+  diff des recettes, ligne par ligne : ingrédient ajouté, retiré, modifié).
 - Indicateurs calculés par `brew-domain::compare` (pur), réel vs prévu et écart entre lots :
 
 | Domaine | Indicateurs |
@@ -499,14 +533,14 @@ Erreurs `application/problem+json` (RFC 9457) avec un `code` stable.
 | Imports | `POST /imports`, `GET /imports/{id}`, `POST /imports/{id}/commit` |
 | Recettes | `GET/POST /recipes`, `GET /recipes/{id}`, `POST /recipes/{id}/versions` (draft), `GET/PUT /recipe-versions/{id}` (PUT : draft seulement), `POST /recipe-versions/{id}/publish`, `GET /recipe-versions/{id}/raw` |
 | Catalogue | `GET/POST /ingredients`, `PUT /ingredients/{id}`, `POST /ingredients/import` |
-| Équipement, eau | `GET/POST/PUT /equipment-profiles`, `GET/POST/PUT /water-profiles` |
+| Équipement, cuves, eau | `GET/POST/PUT /equipment-profiles`, `GET/POST/PUT /vessels`, `GET/POST/PUT /water-profiles` |
 | Lots | `GET /batches?status=&recipe=`, `POST /batches`, `GET/PATCH /batches/{id}`, `DELETE /batches/{id}` (`planned` seulement, sinon `409`), `POST /batches/{id}/transitions` |
 | Plan | `GET /batches/{id}/steps`, `POST /steps/{id}/events`, `PATCH /steps/{id}/actuals` |
 | Mesures, notes, événements | `GET/POST /batches/{id}/{measurements,notes,events}`, `DELETE /measurements/{id}` (logique) |
 | Fermentation | `GET/PUT /batches/{id}/fermentation-plan`, `POST …/fermentation-plan/{start,confirm,stop}` |
 | Comparaison | `GET /recipes/{id}/comparison?batches=` |
 | Télémétrie | `GET /batches/{id}/telemetry?sensor=&from=&to=` |
-| Appareils, capteurs | `GET /devices`, `GET /sensors`, `POST /sensors/{id}/calibrations`, `POST /batches/{id}/recalibrate` |
+| Appareils, capteurs | `GET /devices`, `GET /sensors`, `POST /sensors/{id}/calibrations`, `POST /batches/{id}/recalibrate`, `GET/POST /batches/{id}/sensor-assignments`, `PATCH /sensor-assignments/{id}` |
 | Alarmes | `GET /alarms?active=`, `POST /alarms/{id}/ack`, `POST /alarms/{id}/shelve {reason, until}` |
 | Push | `GET /push/vapid-key`, `POST/DELETE /push/subscriptions`, `POST /push/test` |
 | Système | `GET /healthz`, `GET /metrics` (réseau interne) |
@@ -537,6 +571,8 @@ Moyenne ou Haute, fin du plan de fermentation. Charge utile Declarative Web Push
 avec repli standard (Firefox, Brave) ; souscription en 410 supprimée ; une souscription par
 appareil.
 
+- L'app affiche l'état des notifications de l'appareil : autorisées ou non, dernier envoi,
+  dernière erreur. Un envoi réussi ne prouve pas que la notification a été vue.
 - **Aucun bouton d'action** dans les notifications (non supportés sur iOS) : un tap ouvre l'URL
   cible (ex. le lot sur la confirmation d'étape).
 - Réception : iPhone (web app installée) même app fermée — **canal d'alerte de référence** ;
@@ -603,7 +639,7 @@ areas) et le design system (devient la skill `design-system`).
 - États affichés : capteurs (à jour / en retard / muet / défaut), plan de fermentation (en
   cours / à confirmer), alarmes par priorité (design system §8.21) ; états du HERMS conçus en
   M7 selon les mêmes principes.
-- Budget : wasm ≤ 1 Mo brotli [PROPOSÉ] ; Dashboard < 2 s sur iPhone en Wi-Fi local.
+- Budget : wasm ≤ 1 Mo brotli [PROPOSÉ] ; au-delà, découpage du code par page, décidé en M4 ; Dashboard < 2 s sur iPhone en Wi-Fi local.
 
 ---
 
@@ -617,9 +653,11 @@ consigné dans la PR. Pas de jalon terminé sans scénario vert.
 | **M0** | Échafaudage : workspaces, toolchains, CI, `deny.toml`, hooks, crates vides | `cargo test --workspace` vert ; build release de `firmware/sensor-node` pour `riscv32imac-unknown-none-elf` ; `cargo deny check` vert ; CI verte ; commit mal formé refusé ; édition dans `brew-core/src/safety/` signalée par le hook |
 | **M1** | `brew-core` (unités) + `brew-domain` (modèle, machine à états, état des étapes) | Propriétés : SG ↔ °P et °C ↔ °F à 1e-6 ; aucune séquence de transitions ne sort du §7.1 ; une permutation de `StepEvent` d'horodatages distincts donne le même état ; `undo_last` refusé au-delà de la dernière transition ; `abandon` refusé sans motif ou depuis un état terminal ; suppression refusée hors `planned` |
 | **M2** | `brew-import` + calculs | `brew-cli import --dry-run` sur chaque fixture → instantané `insta` validé par Fabien. NEIPA : 1 hopstand Superdelic 80 g, sels de rinçage en `Sparge`, dry hops J1/J10, eau source Perreux (Ca 104 mg/L). Blonde : Saaz/Amarillo hopstand 20 min à 80 °C, Whirlfloc `Count(0.5)`. Citra : couleurs EBC, dry hop `ContactTime(4 j)`, frappe 73,2 °C. Calculs dans les tolérances du §6. Appariement NEIPA + Blonde refusé. APA : 3 étapes de fermentation (primaire, secondaire, tertiaire) |
-| **M3** | SQLite + API + ordonnanceur | Test d'API de bout en bout (base temporaire, OIDC factice) : import NEIPA → réimport = « déjà importée » → lot → `start_brewday` → plan (paliers, rinçage, minéraux, hopstand, dry hops) → palier 66 °C démarré, push factice à t + 60 min (horloge injectée) → mesure rejouée 2 fois = 1 ligne → substitution en `actuals` → `start_fermentation` → plan de fermentation généré |
+| **M3** | SQLite + API + ordonnanceur | Test d'API de bout en bout (base temporaire, OIDC factice) : import NEIPA → réimport = « déjà importée » → lot → `start_brewday` → plan (paliers, rinçage, minéraux, hopstand, dry hops) → palier 66 °C démarré, push factice à t + 60 min (horloge injectée) → mesure rejouée 2 fois = 1 ligne → substitution en `actuals` → `start_fermentation` → plan de fermentation généré. Sauvegarde restaurée sur une base neuve : mêmes données ; redémarrage du serveur en plein palier → échéance conservée. Saisie tardive : acceptée avant la clôture, `409` après |
 | **M4** | PWA : shell adaptatif, `tokens.css`, `/demo`, saisie de mesure, checklist, hors ligne, Web Push | Playwright WebKit, Firefox et Chromium à 375, 768, 1 280 et 1 920 px : densité saisie en ≤ 2 interactions depuis le Dashboard (clavier ouvert dès le tap sur iPhone, `Entrée` sur PC) ; navigation et feuilles conformes à la classe de fenêtre ; contrastes ≥ 4,5:1 vérifiés automatiquement sur `/demo` dans les deux thèmes. Sur iPhone : installation, OIDC dans l'app, mode avion → 2 mesures + 1 coche → retour réseau → une seule fois côté serveur ; push reçu écran verrouillé (sinon ADR de repli) ; aucune violation CSP. Sur PC : push reçu dans Brave (réglage activé) et Firefox ouverts |
-| **M5** | Suivi de fermentation : `sensor-node`, iSpindel, plan guidé, alarmes, courbes | Banc : DS18B20 publiée ; coupure Wi-Fi → points restitués à la reconnexion ; sonde débranchée → alarme. Courbe iSpindel enregistrée rejouée → `GravityStable` au bon moment → push « régler le STC » → confirmation → segment suivant ; iSpindel muet → maintien ; écart simulé > 1 °C 30 min → push. Test d'ACL : le nœud ne publie que sur ses topics. **Premier brassin réel suivi dans le X3** |
+| **M5a** | Acquisition : `sensor-node`, iSpindel, stockage | Banc : DS18B20 publiée ; coupure Wi-Fi → points restitués à la reconnexion, dans l'ordre. Test d'ACL : le nœud ne publie que sur ses topics |
+| **M5b** | Interprétation : calibration, plan guidé, alarmes | Courbe iSpindel enregistrée rejouée → `GravityStable` au bon moment ; densité plate à l'OG → jamais stable ; trou de 3 h → la fenêtre repart ; iSpindel muet → maintien ; sonde débranchée → alarme |
+| **M5c** | Notifications, courbes, brassin réel | Push « régler le STC » → confirmation → segment suivant ; écart simulé > 1 °C 30 min → push. **Premier brassin réel suivi dans le X3**, après M5a et M5b ; volumes et frappe calculés comparés aux mesures |
 | **M6** | Éditeur, catalogue, carbonatation, comparaison | Recette créée depuis le catalogue : calculs identiques wasm / serveur, publiée puis brassée sans Brewfather. Carbonatation à ±0,1 bar de la table Zahm & Nagel. Deux lots de test d'une même recette : rendements égaux au calcul à la main, courbes alignées sur l'ensemencement, données manquantes « — » |
 | **M7** | HERMS : topologie (ADR), analyse de risques, schéma, `brew-sim`, régulation et bornes dans `brew-core` | Analyse et schéma signés par Fabien ; simulation : palier à ±0,5 °C, dépassement ≤ 1 °C, montée 66 → 75 °C à ±20 % du modèle ; programme NEIPA rejoué |
 | **M8** | Firmware HERMS sur banc (LED à la place des SSR), protocole `cmd`/`ack` | Coupure Wi-Fi pendant un palier → régulation inchangée ; coupure d'alimentation → reprise au bon palier ; sonde débranchée → sorties coupées + buzzer ; consigne hors bornes → `Rejected` ; `control_task` bloquée → watchdog → sorties coupées. Résultats dans `docs/safety/essais/` |
