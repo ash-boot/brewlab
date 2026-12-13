@@ -7,6 +7,7 @@ use brew_core::{Bar, Celsius, Kilograms, Liters, Minutes, Ph, Sg};
 use serde::{Deserialize, Serialize};
 
 use crate::Timestamp;
+use crate::calc::targets::ResolvedTargets;
 use crate::ids::{
     BatchId, CalibrationId, EquipmentProfileId, MeasurementId, NoteId, RecipeVersionId, SensorId,
     StepId, VesselId,
@@ -30,6 +31,8 @@ pub struct Batch {
     pub recipe_snapshot: Option<RecipeContent>,
     pub equipment_snapshot: Option<EquipmentProfile>,
     pub water_snapshot: Option<WaterProfile>,
+    /// Cibles du lot et leur provenance (ADR-0017, §1).
+    pub targets_snapshot: Option<ResolvedTargets>,
     pub software: Option<SoftwareVersions>,
 }
 
