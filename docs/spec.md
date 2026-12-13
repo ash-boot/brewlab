@@ -1,6 +1,6 @@
 # Brewlab — Spécification
 
-> Statut : **v1.3 — à valider par Fabien** (2026-12-13). v1.2, recentrage : la fermentation est
+> Statut : **v1.3 — validée par Fabien** (2026-12-13). v1.2, recentrage : la fermentation est
 > observée, plus régulée ; Brewlab remplace Brewfather (phase 1), puis pilote le HERMS (phase 2).
 > v1.3 : mise en fût au passage en garde, densité stable précisée, saisies tardives, M5 découpé.
 >

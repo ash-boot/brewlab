@@ -10,6 +10,7 @@ use brew_core::{
 };
 use serde::{Deserialize, Serialize};
 
+use super::import::ImportWarning;
 use super::water::WaterProfile;
 use crate::Timestamp;
 use crate::ids::{IngredientId, RecipeId, RecipeVersionId};
@@ -22,7 +23,7 @@ pub const CONTENT_SCHEMA: u32 = 1;
 pub struct Recipe {
     pub id: RecipeId,
     pub name: String,
-    /// Minuscules, sans accents ni ponctuation : clé du rapprochement à l'import (I21).
+    /// Résultat de [`super::import::normalize_name`] : clé du rapprochement (I21).
     pub normalized_name: String,
     pub style: Option<String>,
 }
@@ -166,7 +167,7 @@ pub struct ImportOrigin {
     pub sha256_complement: Option<String>,
     pub source_tool: SourceTool,
     pub parser_version: String,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<ImportWarning>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -210,6 +211,8 @@ pub struct RecipeContent {
     pub mash: Mash,
     pub fermentation_steps: Vec<FermentationStep>,
     pub carbonation: Option<Co2Volumes>,
+    /// Notes libres de la recette.
+    pub notes: Option<String>,
 }
 
 /// Ligne autoportante : propriétés de calcul copiées, référence au catalogue facultative.
@@ -351,6 +354,7 @@ pub enum SaltOrAcid {
 pub enum MiscUse {
     Mash,
     Sparge,
+    FirstWort,
     Boil { time: Minutes },
     Flameout,
     Hopstand,
@@ -424,6 +428,7 @@ pub(crate) mod tests {
             },
             fermentation_steps: vec![],
             carbonation: None,
+            notes: None,
         }
     }
 

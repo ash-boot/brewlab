@@ -1,0 +1,594 @@
+---
+source: crates/brew-cli/tests/import.rs
+expression: "preview(&[APA])"
+---
+[
+  {
+    "parser_version": "1",
+    "sha256": "a723ccc10544d31cd3e451bb8c74047d2c01f8bdd85261d74c0f2b85256b7931",
+    "sha256_complement": null,
+    "name": "American Pale Ale",
+    "normalized_name": "american pale ale",
+    "style": "American-Style Pale Ale",
+    "source_tool": "brewfather",
+    "declared": {
+      "og": 1.05,
+      "fg": 1.012,
+      "abv": 4.99,
+      "ibu": 48.8,
+      "color": 11.229,
+      "efficiency": 71.9
+    },
+    "source_equipment": {
+      "boil_volume": 29.5,
+      "trub_loss": 1.0,
+      "dead_space": 7.0,
+      "evaporation": 4.5
+    },
+    "content": {
+      "schema": 1,
+      "batch_volume": 23.0,
+      "boil_time": 60.0,
+      "fermentables": [
+        {
+          "name": "Pale Malt",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 4.63,
+          "color": 6.501,
+          "yield_pct": 82.23
+        },
+        {
+          "name": "Carapils/Carafoam",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 0.26,
+          "color": 3.94,
+          "yield_pct": 80.07
+        },
+        {
+          "name": "Melanoidin",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 0.15,
+          "color": 59.1,
+          "yield_pct": 80.07
+        }
+      ],
+      "hops": [
+        {
+          "name": "Centennial",
+          "ingredient_ref": null,
+          "amount": 10.0,
+          "alpha_pct": 8.9,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 60.0
+          }
+        },
+        {
+          "name": "Amarillo",
+          "ingredient_ref": null,
+          "amount": 19.9,
+          "alpha_pct": 8.5,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 10.0
+          }
+        },
+        {
+          "name": "Centennial",
+          "ingredient_ref": null,
+          "amount": 19.9,
+          "alpha_pct": 8.9,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 10.0
+          }
+        },
+        {
+          "name": "Amarillo",
+          "ingredient_ref": null,
+          "amount": 20.0,
+          "alpha_pct": 8.5,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 5.0
+          }
+        },
+        {
+          "name": "Centennial",
+          "ingredient_ref": null,
+          "amount": 20.0,
+          "alpha_pct": 8.9,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 5.0
+          }
+        },
+        {
+          "name": "Amarillo",
+          "ingredient_ref": null,
+          "amount": 60.0,
+          "alpha_pct": 8.5,
+          "form": "pellet",
+          "use": {
+            "kind": "hopstand",
+            "time": 15.0,
+            "temp": null
+          }
+        },
+        {
+          "name": "Centennial",
+          "ingredient_ref": null,
+          "amount": 50.0,
+          "alpha_pct": 8.9,
+          "form": "pellet",
+          "use": {
+            "kind": "hopstand",
+            "time": 15.0,
+            "temp": null
+          }
+        }
+      ],
+      "yeasts": [
+        {
+          "name": "SafAle English Ale",
+          "ingredient_ref": null,
+          "amount": {
+            "unit": "count",
+            "value": 2.0
+          },
+          "attenuation_pct": 75.0,
+          "pitch_temp": 15.0,
+          "max_temp": 20.0
+        }
+      ],
+      "miscs": [
+        {
+          "name": "Calcium Chloride (CaCl2)",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "water_agent",
+            "agent": {
+              "kind": "calcium_chloride"
+            }
+          },
+          "amount": {
+            "unit": "mass",
+            "value": 2.11
+          },
+          "use": {
+            "kind": "mash"
+          }
+        },
+        {
+          "name": "Epsom Salt (MgSO4)",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "water_agent",
+            "agent": {
+              "kind": "epsom_salt"
+            }
+          },
+          "amount": {
+            "unit": "mass",
+            "value": 2.78
+          },
+          "use": {
+            "kind": "mash"
+          }
+        },
+        {
+          "name": "Gypsum (CaSO4)",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "water_agent",
+            "agent": {
+              "kind": "gypsum"
+            }
+          },
+          "amount": {
+            "unit": "mass",
+            "value": 5.97
+          },
+          "use": {
+            "kind": "mash"
+          }
+        },
+        {
+          "name": "Phosphoric Acid",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "water_agent",
+            "agent": {
+              "kind": "phosphoric_acid",
+              "concentration_pct": null
+            }
+          },
+          "amount": {
+            "unit": "volume",
+            "value": 4.93
+          },
+          "use": {
+            "kind": "mash"
+          }
+        },
+        {
+          "name": "Calcium Chloride (CaCl2)",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "water_agent",
+            "agent": {
+              "kind": "calcium_chloride"
+            }
+          },
+          "amount": {
+            "unit": "mass",
+            "value": 1.39
+          },
+          "use": {
+            "kind": "sparge"
+          }
+        },
+        {
+          "name": "Epsom Salt (MgSO4)",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "water_agent",
+            "agent": {
+              "kind": "epsom_salt"
+            }
+          },
+          "amount": {
+            "unit": "mass",
+            "value": 1.83
+          },
+          "use": {
+            "kind": "sparge"
+          }
+        },
+        {
+          "name": "Gypsum (CaSO4)",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "water_agent",
+            "agent": {
+              "kind": "gypsum"
+            }
+          },
+          "amount": {
+            "unit": "mass",
+            "value": 3.92
+          },
+          "use": {
+            "kind": "sparge"
+          }
+        },
+        {
+          "name": "Phosphoric Acid",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "water_agent",
+            "agent": {
+              "kind": "phosphoric_acid",
+              "concentration_pct": null
+            }
+          },
+          "amount": {
+            "unit": "volume",
+            "value": 0.5
+          },
+          "use": {
+            "kind": "sparge"
+          }
+        }
+      ],
+      "source_water": null,
+      "mash": {
+        "steps": [
+          {
+            "name": "Temperature",
+            "temp": 65.0,
+            "time": 60.0
+          }
+        ],
+        "infuse_volume": 20.61,
+        "strike_temp": null,
+        "grain_temp": 20.0
+      },
+      "fermentation_steps": [
+        {
+          "name": "Primaire",
+          "temp": 18.0,
+          "duration": 2.0
+        },
+        {
+          "name": "Secondaire",
+          "temp": 24.0,
+          "duration": 10.0
+        },
+        {
+          "name": "Tertiaire",
+          "temp": 2.0,
+          "duration": 3.0
+        }
+      ],
+      "carbonation": 2.4,
+      "notes": "Classic APA as shown within this Youtube video:- https://youtu.be/QV7z3tse0-4"
+    },
+    "warnings": [
+      {
+        "kind": "hopstand_temp_missing",
+        "hop": "Amarillo"
+      },
+      {
+        "kind": "hopstand_temp_missing",
+        "hop": "Centennial"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "BF_FERMENTATION_PROFILE_ID",
+        "count": 1,
+        "sample": "JZq659HGDcsYeAoHczUsCJIJ97kmFA"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "BF_FERMENTATION_PROFILE_NAME",
+        "count": 1,
+        "sample": "Ale (Pressurized)"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "BOIL_SIZE",
+        "count": 1,
+        "sample": "29.5"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/BATCH_SIZE",
+        "count": 1,
+        "sample": "23"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/BOIL_TIME",
+        "count": 1,
+        "sample": "60"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/CALC_BOIL_VOLUME",
+        "count": 1,
+        "sample": "true"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/HOP_UTILIZATION",
+        "count": 1,
+        "sample": "100"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/NAME",
+        "count": 1,
+        "sample": "Brew Monk™  B-40 (copy)"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/BF_ID",
+        "count": 3,
+        "sample": "default-45ac1ee"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/IBU_GAL_PER_LB",
+        "count": 3,
+        "sample": "0"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/ORIGIN",
+        "count": 3,
+        "sample": "Germany"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/SUPPLIER",
+        "count": 3,
+        "sample": "Weyermann"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/VERSION",
+        "count": 3,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "HOPS/HOP/BF_ID",
+        "count": 7,
+        "sample": "default-bc4774ae"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "HOPS/HOP/VERSION",
+        "count": 7,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/BF_ID",
+        "count": 1,
+        "sample": "default"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/MASH_STEPS/MASH_STEP/TYPE",
+        "count": 1,
+        "sample": "Temperature"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/MASH_STEPS/MASH_STEP/VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/NAME",
+        "count": 1,
+        "sample": "High fermentability"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MISCS/MISC/BF_ID",
+        "count": 8,
+        "sample": "default-3b1827"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MISCS/MISC/VERSION",
+        "count": 8,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/CATEGORY",
+        "count": 1,
+        "sample": "North American Origin Ale"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/COLOR_MAX",
+        "count": 1,
+        "sample": "7"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/COLOR_MIN",
+        "count": 1,
+        "sample": "4"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/FG_MAX",
+        "count": 1,
+        "sample": "1.014"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/FG_MIN",
+        "count": 1,
+        "sample": "1.008"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/IBU_MAX",
+        "count": 1,
+        "sample": "50"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/IBU_MIN",
+        "count": 1,
+        "sample": "30"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/OG_MAX",
+        "count": 1,
+        "sample": "1.05"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/OG_MIN",
+        "count": 1,
+        "sample": "1.044"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/STYLE_GUIDE",
+        "count": 1,
+        "sample": "Brewers Association 2019"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/TYPE",
+        "count": 1,
+        "sample": "All Grain"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "TYPE",
+        "count": 1,
+        "sample": "All Grain"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/BF_ID",
+        "count": 1,
+        "sample": "default-e294c5"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/FORM",
+        "count": 1,
+        "sample": "Dry"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/LABORATORY",
+        "count": 1,
+        "sample": "Fermentis"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/PRODUCT_ID",
+        "count": 1,
+        "sample": "S-04"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/TYPE",
+        "count": 1,
+        "sample": "Ale"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/VERSION",
+        "count": 1,
+        "sample": "1"
+      }
+    ]
+  }
+]

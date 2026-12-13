@@ -1,6 +1,6 @@
 # `brew-import` : lecture des recettes — note de conception
 
-- **Statut** : Validée (2026-12-13)
+- **Statut** : Validée (2026-12-13) ; précisions d'implémentation en fin de note, à valider
 - **Jalon** : M2
 - **Références** : spec §4.1, §5.1, §15 (M2) ; ADR-0014, ADR-0016, ADR-0017
 
@@ -34,6 +34,7 @@ pub struct ParsedRecipe {
     pub name: String,
     pub normalized_name: String,
     pub style: Option<String>,
+    pub source_tool: SourceTool,                   // Brewfather ou générique
     pub content: RecipeContent,
     pub declared: DeclaredTargets,
     pub source_equipment: Option<SourceEquipment>, // pour les calculs de l'aperçu seulement
@@ -178,3 +179,17 @@ comparer l'empreinte **et** le nom normalisé.
 | 2 | Champs ignorés, nombreux dans chaque fichier | Un avertissement par champ, avec le nombre d'occurrences. L'interface les replie sous les avertissements importants |
 | 3 | `AGE` et `AGE_TEMP` (Citra : 30 jours à 18 °C) | Garde après embouteillage : pas une étape de fermentation. Avertissement `IgnoredField` ; spec §5.1 corrigée |
 | 4 | Couleur déclarée sans unité (Citra : 11) | Unité des `DISPLAY_COLOR` du fichier, sinon SRM, avec avertissement. Le calcul donne 10,7 EBC pour Citra |
+
+## Précisions d'implémentation (2026-12-13, à valider)
+
+| Point | Choix |
+|---|---|
+| `ParsedRecipe.source_tool` | Ajouté : l'origine se détermine recette par recette |
+| BeerJSON avec un BeerXML générique | Refusé : seul Brewfather exporte les deux formats d'une même recette |
+| `FORM` d'un houblon absent | Erreur : le facteur de forme compte dans l'IBU (ADR-0017) |
+| `TYPE` d'un divers sans équivalent (`Flavor`) | Rangé dans `Other`, signalé par `IgnoredField` |
+| Quantité affichée en cuillères, onces ou livres | `AMOUNT` (kg ou L) est utilisé. Unité inconnue → erreur |
+| Étape de fermentation sans température | Non reprise ; sa durée est signalée par `IgnoredField` |
+| Noms des étapes | « Primaire », « Secondaire », « Tertiaire » ; le BeerJSON garde les siens |
+| Densités comparées entre les deux fichiers | Écart admis de 0,0005 : le BeerXML arrondit à 3 décimales |
+| `serde_json`, option `float_roundtrip` | Activée : sans elle, un nombre stocké pouvait changer à la relecture |
