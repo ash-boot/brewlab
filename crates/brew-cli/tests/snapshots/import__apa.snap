@@ -4,7 +4,7 @@ expression: "preview(&[APA])"
 ---
 [
   {
-    "parser_version": "1",
+    "parser_version": "2",
     "sha256": "a723ccc10544d31cd3e451bb8c74047d2c01f8bdd85261d74c0f2b85256b7931",
     "sha256_complement": null,
     "name": "American Pale Ale",
@@ -345,12 +345,6 @@ expression: "preview(&[APA])"
       },
       {
         "kind": "ignored_field",
-        "path": "BOIL_SIZE",
-        "count": 1,
-        "sample": "29.5"
-      },
-      {
-        "kind": "ignored_field",
         "path": "EQUIPMENT/BATCH_SIZE",
         "count": 1,
         "sample": "23"
@@ -588,6 +582,48 @@ expression: "preview(&[APA])"
         "path": "YEASTS/YEAST/VERSION",
         "count": 1,
         "sample": "1"
+      }
+    ],
+    "calculated": {
+      "og": 1.0498634701351652,
+      "fg": 1.0124658675337912,
+      "abv": 4.9084353414303425,
+      "color": 11.231139833868706,
+      "ibu": {
+        "value": 45.307551823141274,
+        "calibration": "uncalibrated"
+      },
+      "pre_boil_volume": 29.5,
+      "sparge_volume": {
+        "error": "calc.missing",
+        "quantity": "grain_absorption"
+      },
+      "strike_temp": 69.5117903930131
+    },
+    "gaps": [
+      {
+        "target": "og",
+        "declared": 1.05,
+        "calculated": 1.0498634701351652,
+        "significant": false
+      },
+      {
+        "target": "fg",
+        "declared": 1.012,
+        "calculated": 1.0124658675337912,
+        "significant": false
+      },
+      {
+        "target": "ibu",
+        "declared": 48.8,
+        "calculated": 45.307551823141274,
+        "significant": false
+      },
+      {
+        "target": "color",
+        "declared": 11.229,
+        "calculated": 11.231139833868706,
+        "significant": false
       }
     ]
   }

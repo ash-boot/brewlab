@@ -2,6 +2,7 @@
 
 use std::io::Write;
 
+use brew_domain::calc::{self, RecipeCalc, targets};
 use brew_domain::model::recipe::ImportOrigin;
 use brew_import::{ImportProposal, ParsedRecipe};
 use serde::Serialize;
@@ -16,6 +17,8 @@ struct Preview<'a> {
     sha256_complement: Option<&'a str>,
     #[serde(flatten)]
     recipe: &'a ParsedRecipe,
+    calculated: RecipeCalc,
+    gaps: Vec<targets::Gap>,
 }
 
 impl<'a> From<&'a ImportProposal> for Preview<'a> {
@@ -26,11 +29,14 @@ impl<'a> From<&'a ImportProposal> for Preview<'a> {
             sha256_complement,
             ..
         } = &p.origin;
+        let calculated = calc::recipe(&p.recipe.content, &p.recipe.calc_params());
         Self {
             parser_version,
             sha256,
             sha256_complement: sha256_complement.as_deref(),
             recipe: &p.recipe,
+            gaps: targets::gaps(&p.recipe.declared, &calculated),
+            calculated,
         }
     }
 }
