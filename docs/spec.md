@@ -205,6 +205,7 @@ WaterProfile (id, name, ions mg/L {Ca, Mg, Na, Cl, SO4, HCO3}, ph?, measured_at?
 ```
 Batch (id, name, status, recipe_version_id,
        recipe_snapshot, equipment_snapshot, water_snapshot,   -- copies figées
+       targets_snapshot,   -- cibles figées, avec provenance : declared | calculated (ADR-0017)
        fermenter_id?, pitched_at?, packaged_at?, abandoned_at?, abandon_reason?,
        software: {server_version, firmware: [{device_id, version, commit, protocol}]})
 PlannedStep (id, batch_id, parent_id?, group, kind, order, label,
@@ -298,18 +299,20 @@ ingrédient référencé.
 
 ## 6. Calculs (`brew-domain::calc`)
 
+Formules complètes, unités et conventions : ADR-0017.
+
 | Calcul | Méthode | Critère d'acceptation |
 |---|---|---|
-| OG | Σ (masse × rendement) × efficacité / volume | ±0,002 de l'OG déclarée des fixtures |
-| FG | 1 + (OG − 1) × (1 − atténuation) | ±0,003 |
+| OG | 1 + 385,7 × (extrait des grains × efficacité / fermenteur + extrait des sucres / (fermenteur + trub)) / 1 000 ; extrait = masse × rendement de chaque fermentable | ±0,002 de l'OG déclarée des fixtures |
+| FG | 1 + (OG − 1) × (1 − atténuation apparente) | ±0,003 |
 | ABV | `(OG − FG) × 131,25` | ±0,1 % |
-| IBU | Tinseth ; hopstand : Tinseth × k(T), calibré sur Brewfather (ADR-0017) | ±15 % |
+| IBU | Tinseth ; hopstand : Tinseth corrigé par la température, calibré sur Brewfather ; marquée « non calibrée » avant calibration | ±15 % |
 | Couleur | Morey sur le volume après ébullition, en EBC | ±15 % |
-| Volumes | Pré-ébullition = (fermenteur + trub) / (1 − contraction) + évaporation × durée ; rinçage, pertes (`EquipmentProfile`) | Exact sur les exports Brewfather |
-| Frappe | Palmer, puis correction par la capacité thermique de la cuve | Citra : ±0,5 °C de 73,2 °C |
-| Rendement d'empâtage / de brassage | Extrait mesuré (V × SG × °P / 100, pré-ébullition / fermenteur) ÷ extrait potentiel des fermentables | Exact sur un jeu de test calculé à la main |
+| Volumes | Pré-ébullition = (fermenteur + trub) / (1 − contraction) + évaporation × durée ; rinçage = eau totale − empâtage, au minimum 0 ; pertes : `EquipmentProfile` | Exact sur les exports Brewfather |
+| Frappe | Palmer, puis correction par la capacité thermique et la température initiale de la cuve ; première infusion seulement | Citra, sans cuve : ±0,5 °C de 73,2 °C |
+| Rendement d'empâtage / de brassage | Extrait mesuré (V × SG × °P / 100, pré-ébullition / fermenteur, sucres ajoutés déduits) ÷ extrait potentiel des grains | Exact sur un jeu de test calculé à la main |
 | Atténuation apparente | (OG − FG) / (OG − 1) | Exact |
-| Carbonatation | Pression d'équilibre f(température, vol. CO₂), ajustement de la table Zahm & Nagel ; sert au fût et à la soupape de spunding du X3 | ±0,1 bar de la table |
+| Carbonatation | Pression d'équilibre f(température, vol. CO₂), ajustement de la table Zahm & Nagel ; sert au fût et à la soupape de spunding du X3 (ADR-0026, M6) | ±0,1 bar de la table |
 
 Écart calculé vs déclaré (non bloquant) : OG ±0,003, FG ±0,003, IBU ±15 %, couleur ±20 %,
 affiché à l'aperçu d'import et sur la fiche recette.
@@ -639,6 +642,7 @@ Existantes : 0001 à 0017 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que 
 | 0023 | ESP32-C6, esp-hal + embassy, flash USB (I4) | M5 |
 | 0024 | Topologie HERMS et rôle de la B40 (I9) | M7 |
 | 0025 | Régulation HERMS : cascade, modes, arbitrage des consignes | M7 |
+| 0026 | Carbonatation : formule, unités, pression relative ou absolue | M6 |
 
 ---
 
@@ -646,7 +650,8 @@ Existantes : 0001 à 0017 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que 
 
 | Point | À trancher / vérifier | Jalon |
 |---|---|---|
-| Modèle IBU hopstand de Brewfather (NEIPA 6,6 ; Blonde 20,4 à 80 °C) | IBU par ligne relevées dans Brewfather (ADR-0017, Conséquences) | M2 |
+| Modèle IBU de Brewfather (NEIPA 6,6 ; Blonde 20,4 à 80 °C) | Relevés sur une recette de test (ADR-0017, Conséquences) | M2 |
+| OG avec sucre dans Brewfather (hypothèse : pas d'efficacité, dilution dans fermenteur + trub) | OG relevée avant et après ajout de 500 g de sucre (ADR-0017, Conséquences) | M2 |
 | Jetons d'API pour `brew-cli` | Valider | M3 |
 | Web Push iOS en France (aucun blocage connu) ; OIDC dans la PWA installée | Test sur l'iPhone | M4 |
 | Bips Web Audio dans la web app installée sous iOS 26 (bug signalé) | Test sur l'iPhone | M4 |

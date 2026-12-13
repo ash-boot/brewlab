@@ -1,6 +1,6 @@
 # ADR-0016 — Import Brewfather : BeerXML principal, BeerJSON apparié
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-12-06
 - **Décideur** : Fabien
 - **Source** : `docs/spec.md` §4.1, §5.1, I2, I3, I21 ; ADR-0014

@@ -1,111 +1,243 @@
 # ADR-0017 — Formules de calcul et cibles déclarées pilotes
 
-- **Statut** : Proposée
-- **Date** : 2026-12-06
+- **Statut** : Acceptée
+- **Date** : 2026-12-06, révisée le 2026-12-13
 - **Décideur** : Fabien
-- **Source** : `docs/spec.md` §4.2, §5.1, §6, §17, I15, I28 ; ADR-0014, ADR-0016
+- **Source** : `docs/spec.md` §4.2, §4.3, §5.1, §6, §17, I15, I28 ; ADR-0014, ADR-0016
 
 ## Contexte
 
-Brewlab affiche, à côté des cibles déclarées (I15), des valeurs calculées : à l'aperçu
-d'import pour détecter un import infidèle, dans l'éditeur (M6) pour concevoir sans Brewfather,
-et au lot (volumes, frappe, rendements). Le même code tourne au serveur et dans le navigateur
-(wasm). Il faut fixer les formules, leurs constantes et ce qui pilote le lot.
+Une recette importée contient des cibles **déclarées** par Brewfather (OG, IBU, couleur…).
+Brewlab sait aussi les **calculer**. Le calcul sert à trois endroits :
 
-Rétro-ingénierie sur les fixtures (script d'analyse, 2026-12-06) :
+- à l'import, pour repérer une recette mal lue ;
+- dans l'éditeur (M6), pour concevoir une recette sans Brewfather ;
+- au lot, pour les volumes, la frappe et les rendements.
 
-| Calcul | Hypothèse testée | Résultat |
-|---|---|---|
-| OG | Σ m × rendement × 385,7 × efficacité / volume en fermenteur | Brewfather : écart ≤ 0,0001 (APA, NEIPA, Blonde) ; Citra : +0,0016 |
-| FG | 1 + (OG − 1) × (1 − atténuation) | NEIPA 1,0120, Blonde 1,0083, APA 1,0125 : conformes |
-| Couleur | Morey sur le volume après ébullition (fermenteur + pertes trub) | APA 5,70 / 5,70 SRM ; NEIPA 4,26 / 4,30 ; Blonde 4,28 / 4,30 ; Citra −2 % |
-| Volume pré-ébullition | (fermenteur + trub) / (1 − 4 %) + évaporation × durée | Exact sur les 3 exports Brewfather (contraction au refroidissement : 4 %) |
-| Eau d'empâtage Brewfather | masse de grain × ratio + volume mort | Exact (ratio 2,7 ; NEIPA 3,0) |
-| Frappe | Palmer, grain à 20 °C, sans cuve | Citra : 73,5 °C pour 73,2 °C déclarés |
-| IBU, ébullition + hopstand | Tinseth sur 3 conventions de volume × 2 de densité | **Aucune combinaison** n'explique NEIPA, APA et Blonde ensemble |
+Cette ADR fixe les formules, et dit quelle valeur pilote le lot.
 
-La documentation Brewfather dit seulement qu'il applique à Tinseth « une correction
-d'utilisation fonction de la température » pour le whirlpool, réglable (température par
-défaut dans les réglages) ; la formule n'est pas publiée. Trois recettes ne suffisent pas à
-la déduire : deux hopstands sans température (valeur par défaut inconnue) et un à 80 °C.
+Les formules ont été comparées aux fixtures :
+
+| Calcul | Résultat |
+|---|---|
+| OG | Écart ≤ 0,0001 sur NEIPA et Blonde, conforme à l'arrondi sur APA ; Citra : +0,0016 |
+| FG | Conforme sur les 3 exports Brewfather |
+| ABV | Exact sur les 3 exports, si OG et FG sont d'abord arrondies à 3 décimales |
+| Couleur | Écart ≤ 1 % sur les 3 exports ; Citra : −2 % |
+| Volume pré-ébullition | Exact sur les 3 exports, avec 4 % de contraction |
+| Eau d'empâtage | Exact : masse de grain × ratio + volume mort |
+| Frappe | Citra : 73,5 °C sans cuve, pour 73,2 °C déclarés |
+| IBU | **Non résolu** : Brewfather ne publie pas sa formule de hopstand |
+
+Pour l'IBU, une piste existe : Tinseth ralenti par la température, + 10 % pour les pellets,
+volume en fermenteur, densité pré-ébullition. Un facteur unique d'environ 0,2 donne alors les
+trois IBU à ±15 %. Trois recettes ne suffisent pas à le prouver.
 
 ## Options étudiées
-
-IBU du hopstand (le reste suit les méthodes du §6, confirmées ci-dessus) :
-
-| Option | Pour | Contre |
-|---|---|---|
-| A. Tinseth, hopstand compté nul | Trivial | NEIPA : 0 pour 6,6 déclarés, hors ±15 % |
-| B. Tinseth, hopstand compté comme ébullition | Trivial | NEIPA : ≈ 26 pour 6,6, quatre fois trop |
-| **C. Tinseth × facteur de température k(T), constantes calibrées sur Brewfather** | Suit Brewfather, donc l'écart calculé / déclaré reste un signal utile | Calibration à faire sur des exports dédiés |
-| D. mIBU ou SMPH (Hall) : refroidissement modélisé | Plus physique | Paramètres en plus (vitesse de refroidissement), ne colle pas à Brewfather : écarts permanents |
 
 Pilotage du lot :
 
 | Option | Pour | Contre |
 |---|---|---|
-| **Cibles déclarées pilotes, calculées affichées à côté** (I15) | La recette brassée est celle que Fabien a conçue ; une formule imparfaite n'a pas d'effet | Deux valeurs à afficher |
-| Valeurs calculées pilotes | Une seule vérité | Toute imprécision (hopstand) change le lot |
+| **A. Cibles déclarées** (I15) | Le lot suit la recette conçue par Fabien ; une formule imparfaite ne change rien | Deux valeurs à afficher |
+| B. Valeurs calculées | Une seule valeur | Toute imprécision change le lot |
+
+IBU du hopstand :
+
+| Option | Pour | Contre |
+|---|---|---|
+| A. Compté nul | Simple | NEIPA : 0 pour 6,6 déclarés |
+| B. Compté comme de l'ébullition | Simple | NEIPA : environ 26 pour 6,6 |
+| **C. Tinseth corrigé par la température, calibré sur Brewfather** | L'écart avec Brewfather reste un signal utile | Relevés à faire dans Brewfather |
+| D. Refroidissement modélisé (mIBU, SMPH) | Plus physique | Plus de paramètres ; écart permanent avec Brewfather |
 
 ## Décision
 
-**Option C ; les cibles déclarées pilotent le lot.**
+**Les cibles déclarées pilotent le lot. Le hopstand suit l'option C.**
 
-1. **Pilotage** : OG, FG, ABV, IBU, couleur et rendement du lot viennent de
-   `DeclaredTargets`. Une cible déclarée absente est remplacée par la calculée, signalée
-   « calculée ». Les volumes (pré-ébullition, rinçage) et la frappe sont toujours calculés
-   (§5.1 : le rinçage n'est jamais lu).
-2. **Module** : `brew-domain::calc`, fonctions pures sur `f64`, entrées et sorties typées par
-   les newtypes de `brew-core`, sans horloge ni I/O ; compilé tel quel en wasm (M6). Arrondi à
-   l'affichage seulement.
-3. **Paramètres explicites** : chaque calcul reçoit une structure `CalcParams` (efficacité,
-   pertes trub, évaporation, volume mort, absorption, contraction, cuve). Deux sources :
-   - aperçu d'import : la recette et le bloc `EQUIPMENT` du fichier, pour juger la fidélité
-     de l'import à ce que Brewfather a calculé (ADR-0016 ne change pas : ce bloc ne devient
-     jamais un `EquipmentProfile`) ;
-   - fiche recette, éditeur, lot : l'`EquipmentProfile` choisi.
-4. **Formules** :
+### 1. Cibles et provenance
 
-   | Calcul | Formule |
-   |---|---|
-   | OG | 1 + Σ (m_kg × rendement × 385,7 × efficacité) / V_fermenteur / 1 000 (385,7 = 46,21 ppg en L·pt/kg) |
-   | FG | 1 + (OG − 1) × (1 − atténuation de la levure) |
-   | ABV | (OG − FG) × 131,25 |
-   | Couleur | Morey : SRM = 1,4922 × MCU^0,6859, MCU sur V_après = V_fermenteur + trub ; EBC = SRM × 1,97 |
-   | IBU, ébullition | Tinseth ; volume et densité de référence fixés par la calibration (règle 5) |
-   | IBU, hopstand | Tinseth(t) × k(T), k(100 °C) = 1, décroissante ; forme de départ : rapport d'Arrhenius (Malowicki) ; température absente → `default_hopstand_temp` (paramètre, calcul seul, jamais écrit dans la recette) |
-   | IBU, premier moût / dry hop | Premier moût : ébullition de la durée totale (aucune fixture n'en contient) ; dry hop : 0 |
-   | Pré-ébullition | (V_fermenteur + trub) / (1 − contraction) + évaporation × durée |
-   | Eau totale / rinçage | Pré-ébullition + absorption × grain + volume mort ; rinçage = totale − empâtage |
-   | Frappe | Palmer : T_w = (0,41 / r)(T_palier − T_grain) + T_palier, r en L/kg ; puis + m_cuve × c_cuve × (T_palier − T_grain) / (V_eau × 4 186) |
-   | Rendements | Extrait mesuré (V × SG × °P / 100) ÷ extrait potentiel Σ m × rendement |
-   | Atténuation apparente | (OG − FG) / (OG − 1) |
-   | Carbonatation | Ajustement polynomial de la table Zahm & Nagel, pression d'équilibre f(T, vol. CO₂) |
+- OG, FG, ABV, IBU, couleur et efficacité du lot viennent de `DeclaredTargets`.
+- Si une cible déclarée manque, la valeur calculée la remplace.
+- `start_brewday` fige les cibles dans le lot (`targets_snapshot`). Chaque cible garde sa
+  provenance : `declared` ou `calculated`.
+- Une IBU calculée porte aussi l'état `calibrated` ou `uncalibrated`.
+- Les volumes et la frappe sont toujours calculés.
 
-5. **Calibration IBU** : la référence est l'IBU par ligne affichée par Brewfather sur des
-   variantes d'une recette de test (voir Conséquences). Elle fixe : volume et densité de
-   référence de Tinseth, k(T), `default_hopstand_temp`. Constantes nommées, sourcées en
-   commentaire, figées par des tests sur les fixtures.
-6. **Tolérances** : celles du §6, testées sur les fixtures. Écart affiché calculé vs déclaré
-   (non bloquant) : OG ±0,003, FG ±0,003, IBU ±15 %, couleur ±20 %.
-7. **Modèle** : `EquipmentProfile` gagne `cooling_shrinkage` (défaut 4 %), requis par la
-   formule de pré-ébullition. Champ ajouté avec `serde(default)` (ADR-0014).
+### 2. Module `brew-domain::calc`
+
+- Fonctions pures, sans horloge ni entrée-sortie. Le même code tourne au serveur et en wasm.
+- Entrées et sorties typées par `brew-core`. Calcul interne en `f64`.
+- Arrondi à l'affichage seulement.
+- Un calcul impossible (volume nul, par exemple) renvoie une erreur typée `CalcError`, jamais
+  `NaN` ni une valeur inventée.
+
+### 3. Paramètres
+
+Chaque calcul reçoit ses paramètres dans `CalcParams`. Ils viennent :
+
+- à l'import, du fichier lui-même (bloc `EQUIPMENT`), pour juger la fidélité à Brewfather ;
+- ailleurs, de l'`EquipmentProfile` choisi.
+
+`EquipmentProfile` gagne un champ : `cooling_shrinkage` (contraction, 4 % par défaut).
+
+### 4. Densités et alcool
+
+| Calcul | Formule |
+|---|---|
+| OG | 1 + 385,7 × (E_empâtés × efficacité / V_ferm + E_ajoutés / (V_ferm + trub)) / 1 000 |
+| FG | 1 + (OG − 1) × (1 − atténuation apparente de la levure) |
+| ABV | (OG − FG) × 131,25 |
+| Atténuation apparente | (OG − FG) / (OG − 1) |
+
+La FG et l'ABV sont des estimations : l'atténuation réelle dépend du moût.
+
+Termes de l'OG :
+
+| Terme | Sens |
+|---|---|
+| E | Extrait potentiel en kg : somme des masse × rendement de chaque fermentable |
+| Rendement | Part du fermentable transformable en extrait (`yield_pct`). Propre à chaque grain |
+| Efficacité | Part de l'extrait des grains qui arrive en fermenteur. Propre à l'installation |
+| E_empâtés | Types `Grain` et `Adjunct` |
+| E_ajoutés | Types `Sugar`, `Extract` et `DryExtract`. Ils évitent l'empâtage et ses pertes |
+| 385,7 | Points de densité pour 1 kg d'extrait dans 1 L (46,21 ppg) |
+
+Le trub retire du moût sans changer sa densité. Les sucres se diluent donc dans tout le volume
+après ébullition (V_ferm + trub). Pour les grains, l'efficacité compte déjà cette perte.
+
+Exemple, NEIPA (22 L, efficacité 71,9 %) :
+
+| Grain | Masse | Rendement | Extrait |
+|---|---|---|---|
+| Maris Otter | 4,5 kg | 81 % | 3,645 kg |
+| Blé | 1,3 kg | 81 % | 1,053 kg |
+| Flocons d'avoine | 0,7 kg | 85 % | 0,595 kg |
+| **Total** | 6,5 kg | | **5,293 kg** |
+
+OG = 1 + 385,7 × 5,293 × 0,719 / 22 / 1 000 = **1,0667**, comme dans le BeerJSON.
+
+### 5. Couleur
+
+| Étape | Formule |
+|---|---|
+| MCU | 8,3454 × Σ (masse en kg × couleur en °L) / (V_ferm + trub) en L |
+| SRM (Morey) | 1,4922 × MCU^0,6859 |
+| EBC | SRM × 1,97 |
+
+La couleur des grains est stockée en EBC. Elle est convertie par °L = EBC / 1,97.
+
+### 6. IBU
+
+| Ajout | Formule |
+|---|---|
+| Ébullition | masse (g) × alpha (%) × 10 / volume (L) × utilisation × facteur de forme |
+| Utilisation (Tinseth) | 1,65 × 0,000125^(densité − 1) × (1 − e^(−0,04 × minutes)) / 4,15 |
+| Hopstand | Même calcul, réduit par un facteur de température k(T) |
+| Premier moût | Comme une ébullition de durée totale ; convention à vérifier |
+| Dry hop | 0 |
+
+k(T) vaut 1 à 100 °C, par convention, et baisse avec la température. Deux formes sont possibles :
+
+| Forme | Effet |
+|---|---|
+| k multiplie le résultat | Même réduction quelle que soit la durée |
+| k ralentit l'extraction (0,04 devient 0,04 × k) | Les hopstands longs comptent davantage |
+
+La calibration choisit la forme. Elle se fait dans cet ordre, une inconnue à la fois :
+
+1. **Ébullition** : volume, densité de référence et facteur de forme (pellet ou cône).
+2. **Hopstand** : forme et valeurs de k(T), température par défaut.
+
+La température par défaut sert au calcul seul. Elle n'est jamais écrite dans la recette.
+D'ici là, l'IBU calculée est marquée `uncalibrated`.
+
+### 7. Volumes et eau
+
+| Calcul | Formule |
+|---|---|
+| Après ébullition, à froid | V_ferm + trub |
+| Pré-ébullition | (V_ferm + trub) / (1 − contraction) + évaporation × durée |
+| Eau totale | Pré-ébullition + absorption × grain + volume mort |
+| Rinçage | Eau totale − eau d'empâtage, au minimum 0 |
+
+- Évaporation en L/h, durée en h, absorption en L/kg.
+- **Trub** : moût laissé dans la bouilloire.
+- **Volume mort** : liquide laissé dans la cuve d'empâtage, jamais récupéré.
+- Chaque perte est comptée une seule fois.
+
+### 8. Frappe
+
+T_eau = T_palier + (0,41 / r) × (T_palier − T_grain)
++ m_cuve × c_cuve × (T_palier − T_cuve) / (V_eau × 4 186)
+
+- V_eau : toute l'eau d'empâtage, volume mort compris, en L. r = V_eau / masse de grain, en L/kg.
+- m_cuve en kg, c_cuve en J/(kg·K).
+- T_cuve : température de la cuve avant l'eau. Par défaut, celle du grain. Cuve préchauffée
+  au palier : le terme de cuve est nul.
+- Sans masse de cuve dans le fichier importé, ce terme est aussi nul.
+- La formule vaut pour la première infusion seulement.
+
+### 9. Rendements mesurés
+
+Extrait mesuré (kg) = volume (L) × SG × °P / 100. Volume et densité sont ramenés à 20 °C.
+La conversion SG → °P est celle de `brew-core`.
+
+| Rendement | Extrait mesuré | Divisé par |
+|---|---|---|
+| Empâtage | Avant ébullition | E_empâtés |
+| Brassage | En fermenteur, moins la part des sucres ajoutés | E_empâtés |
+
+Part des sucres ajoutés = E_ajoutés × V_ferm / (V_ferm + trub). Le rendement de brassage mesuré
+se compare ainsi directement à l'efficacité du §4.
+
+### 10. Tolérances
+
+Les critères d'acceptation sont ceux de la spec (§6). L'écart calculé / déclaré est signalé,
+sans bloquer, au-delà de : OG et FG ±0,003, IBU ±15 %, couleur ±20 %. Ces seuils mesurent la
+fidélité à Brewfather, pas la précision d'un laboratoire.
+
+### 11. Hors périmètre
+
+La carbonatation aura son ADR en M6 (ADR-0026).
 
 ## Conséquences
 
-- Fabien fournit, avant le code de l'IBU, l'IBU par ligne affichée dans Brewfather pour :
-  NEIPA, Blonde, APA telles quelles ; une recette de test à un seul houblon (10 % α, 50 g,
-  22 L) en ébullition 60 et 15 min, puis en hopstand 20 min sans température, à 90, 80 et
-  70 °C, et à 80 °C pendant 10 et 40 min ; la température de whirlpool par défaut de ses
-  réglages. Sans ces valeurs, l'IBU calculée reste marquée « non calibrée » et le critère
-  ±15 % du hopstand n'est pas vérifiable en M2.
-- Une formule imparfaite n'a pas d'effet sur le brassage (cibles déclarées) : seul l'écart
-  affiché en souffre.
-- Le calcul est un contrat : changer une formule ou une constante modifie les instantanés
-  `insta` d'import, ce qui le rend visible en revue.
-- Corrections de la spec : formule de la FG (§6), contraction au refroidissement dans le
-  profil d'équipement (§4.2), points ouverts du §17 sur l'IBU, l'absorption et le volume mort.
-- L'absorption du grain n'est pas déduite de Brewfather : c'est un paramètre du profil
-  d'équipement de Fabien, comparé ensuite aux volumes mesurés (rendements, §9).
-- Vérification (M2) : tests unitaires par formule ; tests des tolérances sur les 4 fixtures ;
-  frappe Citra 73,2 ± 0,5 °C ; rendements sur un jeu calculé à la main. Carbonatation : M6.
+**Relevés à faire par Fabien dans Brewfather**
+
+Recette de test : un seul houblon pellet (10 % alpha, 50 g), 22 L, sans autre ajout.
+
+| But | Relevé |
+|---|---|
+| Ébullition | IBU à 60 min et à 15 min |
+| Facteur de forme | IBU à 60 min, houblon en cônes |
+| Volume de référence | IBU à 60 min, pertes de trub portées à 5 L |
+| Densité de référence | IBU à 60 min, masse de grain doublée |
+| Hopstand, température | IBU pour 20 min : sans température, puis à 90, 80 et 70 °C |
+| Hopstand, durée | IBU à 80 °C pour 10 et 40 min |
+| Réglage | Température de hopstand par défaut |
+| Contrôle | IBU par ligne de NEIPA, Blonde et APA |
+| Sucres | OG avant et après 500 g de sucre, en export BeerJSON (4 décimales) |
+
+- L'IBU reste `uncalibrated` sans ces relevés. Les autres calculs peuvent avancer.
+- Aucune fixture ne contient de sucre. La formule des sucres reste une hypothèse jusqu'au relevé.
+- Un `Adjunct` sucré (miel, fruits) est compté comme empâté : son OG sera sous-estimée.
+- `Batch` gagne `targets_snapshot`, `EquipmentProfile` gagne `cooling_shrinkage`.
+- Changer une formule modifie les instantanés `insta` : la revue le voit.
+
+**Vérification (M2)**
+
+- Un test par formule, et les tolérances sur les 4 fixtures.
+- Frappe Citra : 73,2 ± 0,5 °C, sans cuve.
+- Rendements : un jeu calculé à la main.
+- Tests de propriétés :
+
+| Calcul | Propriété |
+|---|---|
+| OG | Monte avec la masse, baisse avec le volume |
+| FG | Reste entre 1 et l'OG |
+| Couleur | Monte avec la couleur des grains |
+| IBU | Monte avec l'alpha, la durée et la température du hopstand |
+| Pré-ébullition | Monte avec la durée d'ébullition |
+| Rinçage | Jamais négatif |
+| Frappe | Baisse quand la cuve est plus chaude |
