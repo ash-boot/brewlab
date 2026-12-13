@@ -1,0 +1,494 @@
+---
+source: crates/brew-cli/tests/import.rs
+expression: "preview(&[BLONDE, BLONDE_JSON])"
+---
+[
+  {
+    "parser_version": "1",
+    "sha256": "fdb5e639fb2c55b3bc50ceba7802d4064980d96e6fbc1895e2c1f31a219220b5",
+    "sha256_complement": "e60601d43b2e7b38aaa7d37ff74e491889cf37f89b973e574d5e1c8a5d0fa911",
+    "name": "Sample Blonde Ale",
+    "normalized_name": "sample blonde ale",
+    "style": "Blonde Ale",
+    "source_tool": "brewfather",
+    "declared": {
+      "og": 1.044,
+      "fg": 1.008,
+      "abv": 4.73,
+      "ibu": 20.4,
+      "color": 8.471,
+      "efficiency": 72.0
+    },
+    "source_equipment": {
+      "boil_volume": 29.5,
+      "trub_loss": 1.0,
+      "dead_space": 3.5,
+      "evaporation": 3.0
+    },
+    "content": {
+      "schema": 1,
+      "batch_volume": 23.0,
+      "boil_time": 90.0,
+      "fermentables": [
+        {
+          "name": "Pale Ale",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 2.0,
+          "color": 5.000000067,
+          "yield_pct": 78.26
+        },
+        {
+          "name": "Pilsen",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 2.0,
+          "color": 2.999999922,
+          "yield_pct": 78.26
+        },
+        {
+          "name": "Caramel Pils",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 0.57,
+          "color": 5.000000067,
+          "yield_pct": 71.74
+        },
+        {
+          "name": "Pale Crystal Malt",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 0.1,
+          "color": 75.00000002,
+          "yield_pct": 74.4
+        }
+      ],
+      "hops": [
+        {
+          "name": "Summit",
+          "ingredient_ref": null,
+          "amount": 5.0,
+          "alpha_pct": 17.0,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 60.0
+          }
+        },
+        {
+          "name": "Saaz",
+          "ingredient_ref": null,
+          "amount": 20.0,
+          "alpha_pct": 3.75,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 15.0
+          }
+        },
+        {
+          "name": "Amarillo",
+          "ingredient_ref": null,
+          "amount": 5.0,
+          "alpha_pct": 9.2,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 15.0
+          }
+        },
+        {
+          "name": "Saaz",
+          "ingredient_ref": null,
+          "amount": 20.0,
+          "alpha_pct": 3.75,
+          "form": "pellet",
+          "use": {
+            "kind": "hopstand",
+            "time": 20.0,
+            "temp": 80.0
+          }
+        },
+        {
+          "name": "Amarillo",
+          "ingredient_ref": null,
+          "amount": 5.0,
+          "alpha_pct": 9.2,
+          "form": "pellet",
+          "use": {
+            "kind": "hopstand",
+            "time": 20.0,
+            "temp": 80.0
+          }
+        },
+        {
+          "name": "Amarillo",
+          "ingredient_ref": null,
+          "amount": 20.0,
+          "alpha_pct": 9.2,
+          "form": "pellet",
+          "use": {
+            "kind": "dry_hop",
+            "timing": {
+              "kind": "day_of_addition",
+              "days": 7.0
+            }
+          }
+        }
+      ],
+      "yeasts": [
+        {
+          "name": "Safale American",
+          "ingredient_ref": null,
+          "amount": {
+            "unit": "count",
+            "value": 1.0
+          },
+          "attenuation_pct": 81.0,
+          "pitch_temp": 16.0,
+          "max_temp": 28.0
+        }
+      ],
+      "miscs": [
+        {
+          "name": "Servomyces",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "other"
+          },
+          "amount": {
+            "unit": "mass",
+            "value": 0.2
+          },
+          "use": {
+            "kind": "boil",
+            "time": 15.0
+          }
+        },
+        {
+          "name": "Whirlfloc",
+          "ingredient_ref": null,
+          "kind": {
+            "kind": "fining"
+          },
+          "amount": {
+            "unit": "count",
+            "value": 0.5
+          },
+          "use": {
+            "kind": "boil",
+            "time": 15.0
+          }
+        }
+      ],
+      "source_water": {
+        "id": null,
+        "name": "Default - Default",
+        "ions": {
+          "ca": 18.0,
+          "mg": 0.0,
+          "na": 6.0,
+          "cl": 10.0,
+          "so4": 8.0,
+          "hco3": 43.0
+        },
+        "ph": null,
+        "measured_at": null,
+        "origin": "beer_json"
+      },
+      "mash": {
+        "steps": [
+          {
+            "name": "Temperature",
+            "temp": 65.0,
+            "time": 60.0
+          }
+        ],
+        "infuse_volume": 16.11,
+        "strike_temp": null,
+        "grain_temp": 20.0
+      },
+      "fermentation_steps": [
+        {
+          "name": "Primaire",
+          "temp": 20.0,
+          "duration": 14.0
+        }
+      ],
+      "carbonation": 2.5,
+      "notes": "This is a sample recipe\nfrom Brewfather"
+    },
+    "warnings": [
+      {
+        "kind": "ignored_field",
+        "path": "BF_FERMENTATION_PROFILE_ID",
+        "count": 1,
+        "sample": "default"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "BF_FERMENTATION_PROFILE_NAME",
+        "count": 1,
+        "sample": "Ale"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "BOIL_SIZE",
+        "count": 1,
+        "sample": "29.5"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/BATCH_SIZE",
+        "count": 1,
+        "sample": "23"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/BOIL_TIME",
+        "count": 1,
+        "sample": "90"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/CALC_BOIL_VOLUME",
+        "count": 1,
+        "sample": "true"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/HOP_UTILIZATION",
+        "count": 1,
+        "sample": "100"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/NAME",
+        "count": 1,
+        "sample": "Grainfather"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "EQUIPMENT/VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/BF_ID",
+        "count": 4,
+        "sample": "default-592f3ac"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/IBU_GAL_PER_LB",
+        "count": 4,
+        "sample": "0"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/ORIGIN",
+        "count": 4,
+        "sample": "Germany"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/SUPPLIER",
+        "count": 4,
+        "sample": "BestMalz"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "FERMENTABLES/FERMENTABLE/VERSION",
+        "count": 4,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "HOPS/HOP/BF_ID",
+        "count": 6,
+        "sample": "default-0a53be2d"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "HOPS/HOP/VERSION",
+        "count": 6,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/BF_ID",
+        "count": 1,
+        "sample": "default"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/MASH_STEPS/MASH_STEP/TYPE",
+        "count": 1,
+        "sample": "Temperature"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/MASH_STEPS/MASH_STEP/VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/NAME",
+        "count": 1,
+        "sample": "High fermentability"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MISCS/MISC/BF_ID",
+        "count": 2,
+        "sample": "default-9mb13"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MISCS/MISC/VERSION",
+        "count": 2,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/CATEGORY",
+        "count": 1,
+        "sample": "Pale American Ale"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/CATEGORY_NUMBER",
+        "count": 1,
+        "sample": "18"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/COLOR_MAX",
+        "count": 1,
+        "sample": "6"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/COLOR_MIN",
+        "count": 1,
+        "sample": "3"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/FG_MAX",
+        "count": 1,
+        "sample": "1.013"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/FG_MIN",
+        "count": 1,
+        "sample": "1.008"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/IBU_MAX",
+        "count": 1,
+        "sample": "28"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/IBU_MIN",
+        "count": 1,
+        "sample": "15"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/OG_MAX",
+        "count": 1,
+        "sample": "1.054"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/OG_MIN",
+        "count": 1,
+        "sample": "1.038"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/STYLE_GUIDE",
+        "count": 1,
+        "sample": "BJCP 2015"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/STYLE_LETTER",
+        "count": 1,
+        "sample": "A"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/TYPE",
+        "count": 1,
+        "sample": "Pale Ale"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "TYPE",
+        "count": 1,
+        "sample": "All Grain"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/BF_ID",
+        "count": 1,
+        "sample": "default-016efc"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/FORM",
+        "count": 1,
+        "sample": "Dry"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/LABORATORY",
+        "count": 1,
+        "sample": "Fermentis"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/PRODUCT_ID",
+        "count": 1,
+        "sample": "US-05"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/TYPE",
+        "count": 1,
+        "sample": "Ale"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/VERSION",
+        "count": 1,
+        "sample": "1"
+      }
+    ]
+  }
+]

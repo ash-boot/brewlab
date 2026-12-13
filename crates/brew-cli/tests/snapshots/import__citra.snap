@@ -1,0 +1,329 @@
+---
+source: crates/brew-cli/tests/import.rs
+expression: "preview(&[CITRA])"
+---
+[
+  {
+    "parser_version": "1",
+    "sha256": "1b3406000f6d13cf4ade1c4caa53ce13a76a1e7e6174f70dad42a9327c77c774",
+    "sha256_complement": null,
+    "name": "Citra IPA",
+    "normalized_name": "citra ipa",
+    "style": "American IPA",
+    "source_tool": "generic",
+    "declared": {
+      "og": 1.06,
+      "fg": 1.015,
+      "abv": 5.9,
+      "ibu": 74.0,
+      "color": 11.0,
+      "efficiency": 72.0
+    },
+    "source_equipment": null,
+    "content": {
+      "schema": 1,
+      "batch_volume": 20.0,
+      "boil_time": 60.0,
+      "fermentables": [
+        {
+          "name": "Malt Maris Otter",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 5.0,
+          "color": 6.0,
+          "yield_pct": 82.5
+        },
+        {
+          "name": "Flocons de froment",
+          "ingredient_ref": null,
+          "kind": "grain",
+          "amount": 0.4,
+          "color": 3.0,
+          "yield_pct": 77.0
+        }
+      ],
+      "hops": [
+        {
+          "name": "Citra",
+          "ingredient_ref": null,
+          "amount": 5.0,
+          "alpha_pct": 15.6,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 60.0
+          }
+        },
+        {
+          "name": "Citra",
+          "ingredient_ref": null,
+          "amount": 20.0,
+          "alpha_pct": 15.6,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 20.0
+          }
+        },
+        {
+          "name": "Citra",
+          "ingredient_ref": null,
+          "amount": 30.0,
+          "alpha_pct": 15.6,
+          "form": "pellet",
+          "use": {
+            "kind": "boil",
+            "time": 10.0
+          }
+        },
+        {
+          "name": "Citra",
+          "ingredient_ref": null,
+          "amount": 40.0,
+          "alpha_pct": 15.6,
+          "form": "pellet",
+          "use": {
+            "kind": "hopstand",
+            "time": 20.0,
+            "temp": null
+          }
+        },
+        {
+          "name": "Citra",
+          "ingredient_ref": null,
+          "amount": 70.0,
+          "alpha_pct": 15.6,
+          "form": "pellet",
+          "use": {
+            "kind": "dry_hop",
+            "timing": {
+              "kind": "contact_time",
+              "days": 4.0
+            }
+          }
+        }
+      ],
+      "yeasts": [
+        {
+          "name": "US West Coast Yeast",
+          "ingredient_ref": null,
+          "amount": {
+            "unit": "mass",
+            "value": 11.0
+          },
+          "attenuation_pct": 73.0,
+          "pitch_temp": null,
+          "max_temp": null
+        }
+      ],
+      "miscs": [],
+      "source_water": null,
+      "mash": {
+        "steps": [
+          {
+            "name": "Mash In",
+            "temp": 66.0,
+            "time": 75.0
+          }
+        ],
+        "infuse_volume": 13.5,
+        "strike_temp": 73.2,
+        "grain_temp": null
+      },
+      "fermentation_steps": [
+        {
+          "name": "Primaire",
+          "temp": 19.0,
+          "duration": 21.0
+        }
+      ],
+      "carbonation": null,
+      "notes": "Pour cette recette d’IPA, nous voulions quelque chose de simple dans les ingrédients et agréable à déguster. L’objectif est également de se perfectionner dans le brassage de ce style et d’obtenir une bière équilibrée.\nCe n’est pas la première fois que nous utilisons le houblon Citra dans la fabrication d’une IPA, mais cette fois-ci nous avons choisi de l’isoler pour mieux le connaître et mieux le maîtriser à l’avenir, dans nos futures recettes de bières. Il est réputé pour son caractère agrume (pamplemousse, citron) et fruits tropicaux. Plusieurs types de houblonnages ont été effectués afin de récupérer au mieux tout le profil du houblon (amertume, saveurs et arômes).\nSi cette recette nous est satisfaisante, la prochaine étape sera une double IPA !\n\nHop Stand à 75°C pour garder au mieux les arômes du houblon."
+    },
+    "warnings": [
+      {
+        "kind": "hopstand_temp_missing",
+        "hop": "Citra"
+      },
+      {
+        "kind": "assumed_unit",
+        "path": "EST_COLOR",
+        "unit": "EBC"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "AGE",
+        "count": 1,
+        "sample": "30"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "AGE_TEMP",
+        "count": 1,
+        "sample": "18.0"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "BOIL_SIZE",
+        "count": 1,
+        "sample": "25.0"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/MASH_STEPS/MASH_STEP/TYPE",
+        "count": 1,
+        "sample": "Infusion"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/PH",
+        "count": 1,
+        "sample": "5.4"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "MASH/SPARGE_TEMP",
+        "count": 1,
+        "sample": "75.0"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/ABV_MAX",
+        "count": 1,
+        "sample": "7.5"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/ABV_MIN",
+        "count": 1,
+        "sample": "5.5"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/CARB_MAX",
+        "count": 1,
+        "sample": "2.9"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/CARB_MIN",
+        "count": 1,
+        "sample": "2.4"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/CATEGORY",
+        "count": 1,
+        "sample": "IPA"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/CATEGORY_NUMBER",
+        "count": 1,
+        "sample": "21"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/COLOR_MAX",
+        "count": 1,
+        "sample": "27"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/COLOR_MIN",
+        "count": 1,
+        "sample": "11"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/EXAMPLES",
+        "count": 1,
+        "sample": "Alpine Duet, Bell’s Two-Hearted Ale, Fat Heads Head Hunter I"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/FG_MAX",
+        "count": 1,
+        "sample": "1.014"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/FG_MIN",
+        "count": 1,
+        "sample": "1.008"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/IBU_MAX",
+        "count": 1,
+        "sample": "70"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/IBU_MIN",
+        "count": 1,
+        "sample": "40"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/OG_MAX",
+        "count": 1,
+        "sample": "1.07"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/OG_MIN",
+        "count": 1,
+        "sample": "1.056"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/STYLE_GUIDE",
+        "count": 1,
+        "sample": "BJCP 2015"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/STYLE_LETTER",
+        "count": 1,
+        "sample": "A"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "STYLE/TYPE",
+        "count": 1,
+        "sample": "Ale"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "TYPE",
+        "count": 1,
+        "sample": "All Grain"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "VERSION",
+        "count": 1,
+        "sample": "1"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/FORM",
+        "count": 1,
+        "sample": "Dry"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/LABORATORY",
+        "count": 1,
+        "sample": "Mangrove Jack's"
+      },
+      {
+        "kind": "ignored_field",
+        "path": "YEASTS/YEAST/PRODUCT_ID",
+        "count": 1,
+        "sample": "M44"
+      }
+    ]
+  }
+]
