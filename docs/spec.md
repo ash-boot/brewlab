@@ -176,7 +176,7 @@ WaterProfile (id, name, ions mg/L {Ca, Mg, Na, Cl, SO4, HCO3}, ph?, measured_at?
 ```
 
 - `RecipeContent` : fermentables, houblons, levures, misc, eau source (`WaterProfile`),
-  empâtage, ébullition, fermentation, carbonatation cible (vol. CO₂).
+  empâtage, ébullition, fermentation, carbonatation cible (vol. CO₂), notes.
 - **Lignes autoportantes** : chaque ligne copie les propriétés de calcul de l'ingrédient
   (couleur, rendement, alpha, forme, atténuation…) et garde un `ingredient_ref` optionnel.
   Modifier le catalogue ne change aucune recette existante.
@@ -269,12 +269,13 @@ Un changement de parser ne modifie jamais une version existante (`brew-cli repar
 | `MISC/TYPE=Water Agent` | `WaterAgent`, `use=Sparge` si `USE=Sparge`, sinon `Mash` |
 | `MISC` autre | Table `USE` de la SPEC legacy §5.6 |
 | `MASH_STEP[0]/INFUSE_AMOUNT`, `INFUSE_TEMP` | Volume d'empâtage et frappe déclarés ; `MASH/GRAIN_TEMP` remplace 20 °C dans le calcul |
-| `PRIMARY_*`, `SECONDARY_*`, `TERTIARY_*`, `AGE*` | Étapes de fermentation (âges nuls ignorés). Le bloc `FERMENTATION_STEP` n'existe dans aucun export Brewfather |
+| `PRIMARY_*`, `SECONDARY_*`, `TERTIARY_*` | Étapes de fermentation (durées nulles ignorées). `AGE` et `AGE_TEMP` (garde après embouteillage) : ignorés avec avertissement. Le bloc `FERMENTATION_STEP` n'existe dans aucun export Brewfather |
 | `EQUIPMENT` | Conservé dans `ImportOrigin`, jamais utilisé comme `EquipmentProfile` |
 | `YEAST/MIN_TEMPERATURE` | Cible d'ensemencement (absente → aucune) |
 | `CARBONATION` | Carbonatation cible |
 | Nombres suffixés (`7.22 %`, `1.067 SG`) | Lire le nombre en tête, valider l'unité |
 | Couleur fermentable | °L, sauf `DISPLAY_COLOR` présent (son unité fait foi) |
+| `EST_COLOR` sans unité | Unité des `DISPLAY_COLOR` du fichier, sinon SRM ; avertissement |
 | `AMOUNT_IS_WEIGHT=false` avec `DISPLAY_AMOUNT="0.5 items"` | L'unité de `DISPLAY_AMOUNT` fait foi (g, ml, items, pkg) |
 | Encodage ISO-8859-1, entités, `&#13;` | Décodage selon le prologue, fins de ligne normalisées |
 | Volume de rinçage | Toujours calculé, jamais lu |
