@@ -1,6 +1,6 @@
 # `brew-domain` : modèle, cycle de vie du lot, exécution des étapes — note de conception
 
-- **Statut** : Validée (2026-12-06), révision comprise
+- **Statut** : Validée (2026-12-06), révisée le 2026-12-13 (mise en fût)
 - **Jalon** : M1
 - **Références** : spec §3.2, §4, §7, §14 (I14), §15 (M1) ; ADR-0014, ADR-0015
 
@@ -64,11 +64,13 @@ pub fn check_delete(status: BatchStatus) -> Result<(), LifecycleError>;
   |---|---|
   | `start_brewday` | `SnapshotAndMaterialize`, `RecordSoftwareVersions` |
   | `start_fermentation` | `GenerateFermentationPlan`, `ProposeFermentationTracking` |
+  | `start_conditioning` | `StopFermentationTracking`, `CloseBatchAlarms`, `ReleaseSensorsAndFermenter` |
   | `abandon` | `StopFermentationTracking`, `CloseBatchAlarms`, `ReleaseSensorsAndFermenter`, `CancelStepDeadlines` |
   | annuler `start_brewday` | `RecordCorrection`, `DiscardSnapshotsAndPlan` |
   | annuler `start_fermentation` | `RecordCorrection`, `StopFermentationTracking`, `DiscardFermentationPlan` |
   | annuler `abandon` | `RecordCorrection`, `RescheduleStepDeadlines`, `ProposeFermentationTracking` si retour en fermentation |
-  | annuler `start_conditioning`, `finish` | `RecordCorrection` |
+  | annuler `start_conditioning` | `RecordCorrection`, `ProposeFermentationTracking` |
+  | annuler `finish` | `RecordCorrection` |
 - `LifecycleError` porte un `code()` stable, repris tel quel dans les erreurs RFC 9457 (M3) :
   `batch.transition_not_allowed`, `batch.abandon_reason_required`,
   `batch.undo_unavailable`, `batch.equipment_required`, `batch.undo_has_brew_data`,
@@ -120,7 +122,9 @@ stateDiagram-v2
 | `undo_last` | Annule la dernière entrée de l'historique si c'est une transition avant ; refusé si l'historique est vide, si sa dernière entrée est déjà une annulation, ou si elle n'aboutit pas au statut courant (donnée stockée incohérente) (un seul niveau, I23). Une nouvelle transition avant rouvre la possibilité |
 | Annuler `start_brewday` | Refusé s'il existe des données de brassage (`undo_has_brew_data`) : sinon un lot `planned`, supprimable, perdrait des données |
 | Annuler `abandon` | Statut précédent restauré, motif et date effacés ; suivi, capteurs et fermenteur **non** rattachés (proposés, comme après `start_fermentation`) |
-| Annuler `finish` / `start_conditioning` / `start_fermentation` | Statut et date posée par la transition restaurés (`packaged_at`, `pitched_at`) |
+| `start_conditioning` | Mise en fût (spec I34) : pose `packaged_at`, libère le fermenteur et les capteurs |
+| Annuler `start_conditioning` / `start_fermentation` | Statut restauré, date posée par la transition effacée (`packaged_at`, `pitched_at`) ; capteurs et fermenteur non rattachés |
+| Annuler `finish` | Statut restauré ; `packaged_at` conservé |
 | Toute annulation | `Effect::RecordCorrection` (journal, §4.3) |
 
 Opérations par statut (`allows`) :
@@ -207,3 +211,8 @@ Reportées dans la spec (§7.1, §7.3).
 | `Timestamp` | Années 0000 à 9999, `checked_add` |
 | Nombres du modèle | Tous typés (`Percent`, `Ph`, `Days`…, voir la note `brew-core`) |
 | Modules | Lot, plan, mesures et notes dans `batch` plutôt que `model` |
+
+## Révision (2026-12-13) : mise en fût
+
+Fabien met la bière en fût au passage en garde (spec I34). `packaged_at` était posé à `finish` :
+il l'est maintenant à `start_conditioning`, qui libère aussi le fermenteur et ses capteurs.
