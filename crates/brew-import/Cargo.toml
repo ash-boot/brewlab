@@ -5,5 +5,16 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[dependencies]
+brew-core = { workspace = true, features = ["std", "serde"] }
+brew-domain.workspace = true
+roxmltree.workspace = true
+serde = { workspace = true, features = ["std", "derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
 [lints]
 workspace = true
