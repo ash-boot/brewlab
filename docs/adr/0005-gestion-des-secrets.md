@@ -1,6 +1,6 @@
 # ADR-0005 — Gestion des secrets (serveur et firmware)
 
-- **Statut** : Acceptée
+- **Statut** : Acceptée ; client OIDC reporté et clé de session retirée par ADR-0018 (2026-12-19)
 - **Date** : 2026-11-28
 - **Décideur** : Fabien
 - **Source** : `docs/analyse-migration.md` §2.5 « Secrets » [DÉCIDÉ]

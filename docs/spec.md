@@ -77,7 +77,7 @@ Topologie, analyse de risques, schéma de puissance, simulation, firmware de ré
 | I4 | MCU | ESP32-C6 (nœud capteur, contrôleur HERMS) |
 | I8 | Pression | Mesurée seulement (télémétrie + seuil d'alarme), si un capteur est installé |
 | I9 | HERMS | Topologie décidée en M7 |
-| I10 | Auth | OIDC (code + PKCE) face à Authentik, cookie de session propre |
+| I10 | Auth | Mot de passe local et cookie de session propre ; OIDC face à Authentik avant M7 (ADR-0018) |
 | I11 | Notifications | Web Push seul |
 | I12 | Télémétrie | Brut conservé indéfiniment pour ce qui est rattaché à un lot ; sinon brut 30 j puis agrégats 5 min |
 | I13 | Écarts brewday | Valeurs réelles portées par le `PlannedStep` ; la version de recette reste immuable |
@@ -529,7 +529,8 @@ Erreurs `application/problem+json` (RFC 9457) avec un `code` stable.
 
 | Ressource | Routes |
 |---|---|
-| Session | `GET /auth/login`, `GET /auth/callback`, `POST /auth/logout`, `GET /me` |
+| Session | `POST /auth/login`, `POST /auth/logout`, `GET /me` ; OIDC ajoutera `GET /auth/oidc/{login,callback}` |
+| Jetons personnels (ADR-0018) | `GET/POST /tokens`, `DELETE /tokens/{id}` : session seulement |
 | Imports | `POST /imports`, `GET /imports/{id}`, `POST /imports/{id}/commit` |
 | Recettes | `GET/POST /recipes`, `GET /recipes/{id}`, `POST /recipes/{id}/versions` (draft), `GET/PUT /recipe-versions/{id}` (PUT : draft seulement), `POST /recipe-versions/{id}/publish`, `GET /recipe-versions/{id}/raw` |
 | Catalogue | `GET/POST /ingredients`, `PUT /ingredients/{id}`, `POST /ingredients/import` |
@@ -598,11 +599,10 @@ notification (buzzer local) [DÉCIDÉ].
 
 ## 13. Sécurité
 
-- **Auth (I10)** : OIDC code + PKCE (Authentik) ; session en base, cookie
-  `__Host-brewlab` `HttpOnly; Secure; SameSite=Strict`, 90 jours glissants. CSRF :
+- **Auth (I10, ADR-0018)** : mot de passe local (Argon2id, 5 essais par 15 min) ; OIDC avant
+  M7 ; session en base, cookie `__Host-brewlab` `HttpOnly; Secure; SameSite=Strict`, 90 jours glissants. CSRF :
   `SameSite=Strict` + vérification d'`Origin` hors `GET`. Shell PWA public, API sous session.
-  `brew-cli` : jeton personnel haché, révocable [PROPOSÉ]. OIDC factice seulement en
-  `cfg(test)` / feature `dev-auth`.
+  `brew-cli` : jeton personnel haché, révocable (ADR-0018).
 - **Réseau [DÉCIDÉ]** : VLAN IoT (appareils → broker uniquement) ; MQTT TLS ; un identifiant et
   une ACL par appareil (publication sur ses seuls topics) ; aucune exposition publique. CSP
   stricte sans `unsafe-inline`, avec `'wasm-unsafe-eval'`.
@@ -653,7 +653,7 @@ consigné dans la PR. Pas de jalon terminé sans scénario vert.
 | **M0** | Échafaudage : workspaces, toolchains, CI, `deny.toml`, hooks, crates vides | `cargo test --workspace` vert ; build release de `firmware/sensor-node` pour `riscv32imac-unknown-none-elf` ; `cargo deny check` vert ; CI verte ; commit mal formé refusé ; édition dans `brew-core/src/safety/` signalée par le hook |
 | **M1** | `brew-core` (unités) + `brew-domain` (modèle, machine à états, état des étapes) | Propriétés : SG ↔ °P et °C ↔ °F à 1e-6 ; aucune séquence de transitions ne sort du §7.1 ; une permutation de `StepEvent` d'horodatages distincts donne le même état ; `undo_last` refusé au-delà de la dernière transition ; `abandon` refusé sans motif ou depuis un état terminal ; suppression refusée hors `planned` |
 | **M2** | `brew-import` + calculs | `brew-cli import --dry-run` sur chaque fixture → instantané `insta` validé par Fabien. NEIPA : 1 hopstand Superdelic 80 g, sels de rinçage en `Sparge`, dry hops J1/J10, eau source Perreux (Ca 104 mg/L). Blonde : Saaz/Amarillo hopstand 20 min à 80 °C, Whirlfloc `Count(0.5)`. Citra : couleurs EBC, dry hop `ContactTime(4 j)`, frappe 73,2 °C. Calculs dans les tolérances du §6. Appariement NEIPA + Blonde refusé. APA : 3 étapes de fermentation (primaire, secondaire, tertiaire) |
-| **M3** | SQLite + API + ordonnanceur | Test d'API de bout en bout (base temporaire, OIDC factice) : import NEIPA → réimport = « déjà importée » → lot → `start_brewday` → plan (paliers, rinçage, minéraux, hopstand, dry hops) → palier 66 °C démarré, push factice à t + 60 min (horloge injectée) → mesure rejouée 2 fois = 1 ligne → substitution en `actuals` → `start_fermentation` → plan de fermentation généré. Sauvegarde restaurée sur une base neuve : mêmes données ; redémarrage du serveur en plein palier → échéance conservée. Saisie tardive : acceptée avant la clôture, `409` après |
+| **M3** | SQLite + API + ordonnanceur | Test d'API de bout en bout (base temporaire, utilisateur de test) : import NEIPA → réimport = « déjà importée » → lot → `start_brewday` → plan (paliers, rinçage, minéraux, hopstand, dry hops) → palier 66 °C démarré, push factice à t + 60 min (horloge injectée) → mesure rejouée 2 fois = 1 ligne → substitution en `actuals` → `start_fermentation` → plan de fermentation généré. Sauvegarde restaurée sur une base neuve : mêmes données ; redémarrage du serveur en plein palier → échéance conservée. Saisie tardive : acceptée avant la clôture, `409` après |
 | **M4** | PWA : shell adaptatif, `tokens.css`, `/demo`, saisie de mesure, checklist, hors ligne, Web Push | Playwright WebKit, Firefox et Chromium à 375, 768, 1 280 et 1 920 px : densité saisie en ≤ 2 interactions depuis le Dashboard (clavier ouvert dès le tap sur iPhone, `Entrée` sur PC) ; navigation et feuilles conformes à la classe de fenêtre ; contrastes ≥ 4,5:1 vérifiés automatiquement sur `/demo` dans les deux thèmes. Sur iPhone : installation, OIDC dans l'app, mode avion → 2 mesures + 1 coche → retour réseau → une seule fois côté serveur ; push reçu écran verrouillé (sinon ADR de repli) ; aucune violation CSP. Sur PC : push reçu dans Brave (réglage activé) et Firefox ouverts |
 | **M5a** | Acquisition : `sensor-node`, iSpindel, stockage | Banc : DS18B20 publiée ; coupure Wi-Fi → points restitués à la reconnexion, dans l'ordre. Test d'ACL : le nœud ne publie que sur ses topics |
 | **M5b** | Interprétation : calibration, plan guidé, alarmes | Courbe iSpindel enregistrée rejouée → `GravityStable` au bon moment ; densité plate à l'OG → jamais stable ; trou de 3 h → la fenêtre repart ; iSpindel muet → maintien ; sonde débranchée → alarme |
@@ -667,13 +667,12 @@ consigné dans la PR. Pas de jalon terminé sans scénario vert.
 
 ## 16. ADR
 
-Existantes : 0001 à 0017 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que le HERMS (ADR-0011).
+Existantes : 0001 à 0018 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que le HERMS (ADR-0011).
 
 À rédiger :
 
 | ADR | Sujet | Jalon |
 |---|---|---|
-| 0018 | OIDC dans le serveur (I10) | M3 |
 | 0019 | Hors ligne en ajout seul, idempotence par UUIDv7 (I14) | M4 |
 | 0020 | Leptos CSR + uPlot | M4 |
 | 0021 | Web Push seul (I11) ou repli | M4 |
@@ -682,6 +681,7 @@ Existantes : 0001 à 0017 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que 
 | 0024 | Topologie HERMS et rôle de la B40 (I9) | M7 |
 | 0025 | Régulation HERMS : cascade, modes, arbitrage des consignes | M7 |
 | 0026 | Carbonatation : formule, unités, pression relative ou absolue | M6 |
+| 0027 | OIDC face à Authentik (ADR-0018, règle 17) | M7 |
 
 ---
 
@@ -691,7 +691,6 @@ Existantes : 0001 à 0017 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que 
 |---|---|---|
 | Modèle IBU de Brewfather (NEIPA 6,6 ; Blonde 20,4 à 80 °C) | Relevés sur une recette de test (ADR-0017, Conséquences) | M2 |
 | OG avec sucre dans Brewfather (hypothèse : pas d'efficacité, dilution dans fermenteur + trub) | OG relevée avant et après ajout de 500 g de sucre (ADR-0017, Conséquences) | M2 |
-| Jetons d'API pour `brew-cli` | Valider | M3 |
 | Web Push iOS en France (aucun blocage connu) ; OIDC dans la PWA installée | Test sur l'iPhone | M4 |
 | Bips Web Audio dans la web app installée sous iOS 26 (bug signalé) | Test sur l'iPhone | M4 |
 | Position de la feuille de saisie au-dessus du clavier iOS 26 (`visualViewport`) | Test sur l'iPhone | M4 |
