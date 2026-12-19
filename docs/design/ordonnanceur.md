@@ -1,6 +1,6 @@
 # Ordonnanceur (`brew-domain::schedule`, `brew-server::scheduler`) — note de conception
 
-- **Statut** : Proposée
+- **Statut** : Validée (2026-12-19)
 - **Jalon** : M3
 
 ## Documents de référence
@@ -171,10 +171,10 @@ transition) se réduisent à `batch_changed` : le recalcul suit le nouveau statu
 | [`brew-domain-plan.md`](brew-domain-plan.md#hopstand-si-la-recette-en-a) | Enfants du hopstand : `before_end` = leur durée, pour que l'ordonnanceur les traite comme les ajouts d'ébullition |
 | [`stockage.md`](stockage.md) | Table `sent_notifications` |
 
-## Questions ouvertes
+## Décisions (Fabien, 2026-12-19)
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
-| 1 | Échéance passée pendant un arrêt du serveur | Envoyée si le retard est de 15 min au plus, marquée « en retard » ; sinon journalisée seulement |
-| 2 | Rappels des étapes de fermentation datées (dry hop à J+n) | Pas en M3 : à décider en M5c, avec l'heure du rappel |
-| 3 | Rappel à t − 60 s pour les ajouts de houblon | Non : la notification de l'ajout suffit |
+| 1 | Échéance passée pendant un arrêt | Envoyée si le retard est de 15 min au plus, marquée « en retard » ; sinon journalisée |
+| 2 | Rappels des dry hops à J+n | Pas en M3 ; à décider en M5c |
+| 3 | Rappel 60 s avant un ajout | Non : la notification de l'ajout suffit |
