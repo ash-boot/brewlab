@@ -1,6 +1,6 @@
 # ADR-0018 — Authentification : mot de passe local d'abord, OIDC ensuite
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-12-19
 - **Décideur** : Fabien
 - **Modifie** : ADR-0005 (la clé de session disparaît) ; spec I10 (OIDC reporté)
