@@ -1,6 +1,6 @@
 # `brew-server` : API, authentification, configuration — note de conception
 
-- **Statut** : Proposée
+- **Statut** : Validée (2026-12-19)
 - **Jalon** : M3
 - **Ordonnanceur** : note à part
 
@@ -225,10 +225,10 @@ Lancées dans le conteneur (`docker exec`).
 | 3 | Lots, transitions, plan, événements, saisies | Scénario M3 sans ordonnanceur |
 | 4 | Ordonnanceur, sauvegarde | Scénario M3 complet |
 
-## Questions ouvertes
+## Décisions (Fabien, 2026-12-19)
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
-| 1 | Configuration : variables ou fichier TOML ? | Variables : usage Docker, [ADR-0005][adr5] |
-| 2 | `brew-server backup` plutôt que `sqlite3 .backup` ? | Oui : pas de `sqlite3` dans l'image ; même commande dans le test M3 |
-| 3 | Que modifier dans un lot ? | Nom et profil d'équipement, en `planned` ; ensuite, `start_brewday` fige tout |
+| 1 | Configuration | Variables d'environnement ([ADR-0005][adr5]) |
+| 2 | Sauvegarde | Commande `brew-server backup` (`VACUUM INTO`), planifiée par un cron de l'hôte |
+| 3 | Modification d'un lot | Nom et profil d'équipement, en `planned` seulement |
