@@ -1,6 +1,6 @@
 # Stockage SQLite (`brew-server::store`) — note de conception
 
-- **Statut** : Proposée
+- **Statut** : Validée (2026-12-19)
 - **Jalon** : M3
 - **Références** : ADR-0013 (SQLite, sqlx, migrations), ADR-0014 (versions, JSON, snapshots),
   ADR-0015 (journal des étapes), ADR-0017 (cibles), ADR-0018 (authentification) ; spec §0,
@@ -173,10 +173,10 @@ Une mesure rejouée deux fois ne laisse donc qu'une ligne (test M3).
 | `brew-domain::model::recipe` | Constructeur de `RecipeVersion` pour la relecture, avec les mêmes contrôles |
 | `brew-domain` | `UserId`, `ApiTokenId`, `ImportDraftId` |
 
-## Questions ouvertes
+## Décisions (Fabien, 2026-12-19)
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
-| 1 | Identifiants en `TEXT` ou en `BLOB` ? | `TEXT` : lisible dans `sqlite3`, coût négligeable |
-| 2 | Compteur d'échecs de connexion en mémoire ou en base ? | En mémoire : remis à zéro au redémarrage, ce qui est acceptable sans exposition publique |
-| 3 | Garder à vie les fichiers importés ? | Oui : petits, et ils permettent de relire une recette avec un nouveau parser |
+| 1 | Identifiants en `TEXT` ou en `BLOB` | `TEXT` : lisible dans `sqlite3`, coût négligeable |
+| 2 | Compteur d'échecs de connexion | En mémoire, remis à zéro au redémarrage |
+| 3 | Fichiers importés | Gardés à vie |
