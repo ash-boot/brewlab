@@ -93,6 +93,12 @@ règle 7) : modifier un profil ne change aucun lot.
 - `received_at` est ajouté aux mesures et aux notes : il distingue une saisie tardive (spec §7.1).
 - Les mesures ne se suppriment que logiquement, avec une `Correction` (spec §4.3).
 
+### Ordonnanceur
+
+| Table | Colonnes | Contraintes |
+|---|---|---|
+| `sent_notifications` | `key` (`step_id`, `kind`, `run`), `batch_id`, `due_at`, `sent_at` | `key` clé primaire ; ajout seul. Voir [`ordonnanceur.md`](ordonnanceur.md) |
+
 ## Garanties portées par la base
 
 Une erreur de code ne doit pas pouvoir casser ce qui a été brassé. Des déclencheurs SQLite le
@@ -102,7 +108,7 @@ refusent, en plus du domaine :
 |---|---|
 | Une version `published` ne change plus | `UPDATE` de `content`, `declared` ou `state` refusé si `state = 'published'` |
 | Une version publiée ne se supprime pas | `DELETE` refusé |
-| Journaux en ajout seul | `UPDATE` et `DELETE` refusés sur `step_events`, `batch_transitions`, `batch_events`, `corrections` |
+| Journaux en ajout seul | `UPDATE` et `DELETE` refusés sur `step_events`, `batch_transitions`, `batch_events`, `corrections`, `sent_notifications` |
 | Le prévu ne change plus | `UPDATE` de `planned_steps.planned` refusé |
 | Un lot ne vise qu'une version publiée | `INSERT` et `UPDATE` de `batches` refusés sinon |
 | Un lot ne se supprime qu'en `planned` | `DELETE` refusé sinon ; ses étapes partent avec lui (`CASCADE`) |
