@@ -135,7 +135,7 @@ Les numéros I5–I7, I17, I18, I20 et I22 (régulation de la fermentation) sont
 | `brew-proto` | `no_std` (+ `std`) | Messages MQTT, topics, `PROTOCOL_VERSION`, golden files | 1 |
 | `brew-domain` | `std`, pur | Recettes, catalogue, lots, machine à états, plan, calculs, suivi de fermentation, comparaison | 1 |
 | `brew-import` | `std` | Adapters BeerXML / BeerJSON, appariement, avertissements ; trait d'export | 1 |
-| `brew-server` | `std` | axum, sqlx, rumqttc, ordonnanceur, Web Push, OIDC, `/metrics` | 1 |
+| `brew-server` | `std` | axum, sqlx, rumqttc, ordonnanceur, Web Push, authentification, `/metrics` | 1 |
 | `brew-web` | wasm32 | Leptos CSR, file hors ligne IndexedDB, uPlot | 1 |
 | `brew-cli` | `std` | Import, calculs, provisioning d'appareil, entrées Mosquitto (jamais de flash) | 1 |
 | `firmware/sensor-node` | `no_std` | Lecture des sondes, publication MQTT (§8.4) | 1 |
@@ -152,7 +152,7 @@ vérifie cette règle.
 - `deploy/docker-compose.yml` : `brew-server` (sert aussi la PWA) + `mosquitto`. SQLite (WAL)
   sur un volume, sauvegarde `sqlite3 .backup` planifiée hors application.
 - Traefik interne `brewlab.internal.danrez.fr` ; aucun routeur externe.
-- Secrets montés en fichiers : client OIDC, clés VAPID, certificats MQTT.
+- Secrets montés en fichiers : clés VAPID, certificats MQTT ; client OIDC à partir de M7.
 - Mosquitto : TLS, `password_file` + `acl_file` générés par `brew-cli device add`.
 
 ---
@@ -654,7 +654,7 @@ consigné dans la PR. Pas de jalon terminé sans scénario vert.
 | **M1** | `brew-core` (unités) + `brew-domain` (modèle, machine à états, état des étapes) | Propriétés : SG ↔ °P et °C ↔ °F à 1e-6 ; aucune séquence de transitions ne sort du §7.1 ; une permutation de `StepEvent` d'horodatages distincts donne le même état ; `undo_last` refusé au-delà de la dernière transition ; `abandon` refusé sans motif ou depuis un état terminal ; suppression refusée hors `planned` |
 | **M2** | `brew-import` + calculs | `brew-cli import --dry-run` sur chaque fixture → instantané `insta` validé par Fabien. NEIPA : 1 hopstand Superdelic 80 g, sels de rinçage en `Sparge`, dry hops J1/J10, eau source Perreux (Ca 104 mg/L). Blonde : Saaz/Amarillo hopstand 20 min à 80 °C, Whirlfloc `Count(0.5)`. Citra : couleurs EBC, dry hop `ContactTime(4 j)`, frappe 73,2 °C. Calculs dans les tolérances du §6. Appariement NEIPA + Blonde refusé. APA : 3 étapes de fermentation (primaire, secondaire, tertiaire) |
 | **M3** | SQLite + API + ordonnanceur | Test d'API de bout en bout (base temporaire, utilisateur de test) : import NEIPA → réimport = « déjà importée » → lot → `start_brewday` → plan (paliers, rinçage, minéraux, hopstand, dry hops) → palier 66 °C démarré, push factice à t + 60 min (horloge injectée) → mesure rejouée 2 fois = 1 ligne → substitution en `actuals` → `start_fermentation` → plan de fermentation généré. Sauvegarde restaurée sur une base neuve : mêmes données ; redémarrage du serveur en plein palier → échéance conservée. Saisie tardive : acceptée avant la clôture, `409` après |
-| **M4** | PWA : shell adaptatif, `tokens.css`, `/demo`, saisie de mesure, checklist, hors ligne, Web Push | Playwright WebKit, Firefox et Chromium à 375, 768, 1 280 et 1 920 px : densité saisie en ≤ 2 interactions depuis le Dashboard (clavier ouvert dès le tap sur iPhone, `Entrée` sur PC) ; navigation et feuilles conformes à la classe de fenêtre ; contrastes ≥ 4,5:1 vérifiés automatiquement sur `/demo` dans les deux thèmes. Sur iPhone : installation, OIDC dans l'app, mode avion → 2 mesures + 1 coche → retour réseau → une seule fois côté serveur ; push reçu écran verrouillé (sinon ADR de repli) ; aucune violation CSP. Sur PC : push reçu dans Brave (réglage activé) et Firefox ouverts |
+| **M4** | PWA : shell adaptatif, `tokens.css`, `/demo`, saisie de mesure, checklist, hors ligne, Web Push | Playwright WebKit, Firefox et Chromium à 375, 768, 1 280 et 1 920 px : densité saisie en ≤ 2 interactions depuis le Dashboard (clavier ouvert dès le tap sur iPhone, `Entrée` sur PC) ; navigation et feuilles conformes à la classe de fenêtre ; contrastes ≥ 4,5:1 vérifiés automatiquement sur `/demo` dans les deux thèmes. Sur iPhone : installation, connexion dans l'app, mode avion → 2 mesures + 1 coche → retour réseau → une seule fois côté serveur ; push reçu écran verrouillé (sinon ADR de repli) ; aucune violation CSP. Sur PC : push reçu dans Brave (réglage activé) et Firefox ouverts |
 | **M5a** | Acquisition : `sensor-node`, iSpindel, stockage | Banc : DS18B20 publiée ; coupure Wi-Fi → points restitués à la reconnexion, dans l'ordre. Test d'ACL : le nœud ne publie que sur ses topics |
 | **M5b** | Interprétation : calibration, plan guidé, alarmes | Courbe iSpindel enregistrée rejouée → `GravityStable` au bon moment ; densité plate à l'OG → jamais stable ; trou de 3 h → la fenêtre repart ; iSpindel muet → maintien ; sonde débranchée → alarme |
 | **M5c** | Notifications, courbes, brassin réel | Push « régler le STC » → confirmation → segment suivant ; écart simulé > 1 °C 30 min → push. **Premier brassin réel suivi dans le X3**, après M5a et M5b ; volumes et frappe calculés comparés aux mesures |
@@ -691,7 +691,7 @@ Existantes : 0001 à 0018 (`docs/adr/`). ADR-0002 et ADR-0008 ne concernent que 
 |---|---|---|
 | Modèle IBU de Brewfather (NEIPA 6,6 ; Blonde 20,4 à 80 °C) | Relevés sur une recette de test (ADR-0017, Conséquences) | M2 |
 | OG avec sucre dans Brewfather (hypothèse : pas d'efficacité, dilution dans fermenteur + trub) | OG relevée avant et après ajout de 500 g de sucre (ADR-0017, Conséquences) | M2 |
-| Web Push iOS en France (aucun blocage connu) ; OIDC dans la PWA installée | Test sur l'iPhone | M4 |
+| Web Push iOS en France (aucun blocage connu) ; connexion dans la PWA installée | Test sur l'iPhone | M4 |
 | Bips Web Audio dans la web app installée sous iOS 26 (bug signalé) | Test sur l'iPhone | M4 |
 | Position de la feuille de saisie au-dessus du clavier iOS 26 (`visualViewport`) | Test sur l'iPhone | M4 |
 | Doigt de gant du X3 : sonde du STC-1000 et DS18B20 ensemble | Essai sur pièce | M5 |
