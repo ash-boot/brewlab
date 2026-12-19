@@ -1,6 +1,6 @@
 # `brew-domain::plan` : plan du lot — note de conception
 
-- **Statut** : Proposée
+- **Statut** : Validée (2026-12-19)
 - **Jalon** : M3
 - **Références** : spec §4.3, §7.1, §7.2, §8.1, I3, I13 ; ADR-0014 (règles 7 et 8), ADR-0015,
   ADR-0017 ; `brew-domain-lot.md`, `brew-domain-calc.md`, `stockage.md` ; `legacy/SPEC.md`
@@ -182,10 +182,10 @@ Chaque étape a un identifiant stable (spec §7.2), connu du serveur et de la PW
 | Ordre des ajouts : durée décroissante | proptest |
 | Plan de fermentation APA : 18 °C 2 j, 24 °C 10 j, 2 °C 3 j | unitaire |
 
-## Questions ouvertes
+## Décisions (Fabien, 2026-12-19)
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
-| 1 | Identifiants des étapes | Option A : UUIDv5 dérivé, exception écrite dans la spec §0 |
-| 2 | Température de rinçage : aucune source ne la donne | Aucune cible ; un champ du profil d'équipement en M6 si besoin |
-| 3 | Groupe Fermentation créé dès `start_brewday`, en jours relatifs | Oui : les dry hops sont visibles dès le brassage |
+| 1 | Identifiants des étapes | UUIDv5 dérivé du lot et de la clé de l'étape ; exception écrite dans la spec §0 |
+| 2 | Température de rinçage | Aucune cible ; un champ du profil d'équipement plus tard si besoin |
+| 3 | Groupe Fermentation | Créé dès `start_brewday`, en jours relatifs à l'ensemencement |

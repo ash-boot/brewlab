@@ -22,6 +22,8 @@
 - **Temps** : UTC en base, affichage Europe/Paris. Durées métier relatives (jours depuis
   l'ensemencement, minutes depuis le début d'étape).
 - **Identifiants** : UUIDv7 générés par le client à toute création (clé d'idempotence).
+  Exception : les étapes du plan ont un UUIDv5 dérivé du lot et de leur clé, pour que serveur
+  et PWA calculent les mêmes (`docs/design/brew-domain-plan.md`).
 - **Vocabulaire** : *lot* = `Batch` ; *plan* = les `PlannedStep` d'un lot ; *plan de
   fermentation* = `FermentationPlan`.
 
@@ -379,7 +381,7 @@ planned ─start_brewday─▶ brewday ─start_fermentation─▶ fermentation 
 - Le plan contient les **mesures nécessaires à la comparaison** (§9) : volume et densité
   pré-ébullition, volume fin d'ébullition, OG et volume en fermenteur, températures réelles
   des paliers et de la frappe, température d'ensemencement, FG, volume conditionné.
-- Chaque étape a un UUID stable.
+- Chaque étape a un UUID stable, dérivé du lot et de sa clé (§0).
 - Dry hops : `DayOfAddition(d)` → « J+d » ; `ContactTime(c)` → « J+(fin de primaire − c) »,
   marqué « interprété, à confirmer ».
 - Notes de groupe : `Note` avec `phase`.
