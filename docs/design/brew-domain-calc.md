@@ -1,6 +1,6 @@
 # `brew-domain::calc` : calculs de recette — note de conception
 
-- **Statut** : Validée (2026-12-13)
+- **Statut** : Validée (2026-12-13), précisions d'implémentation comprises
 - **Jalon** : M2
 - **Références** : ADR-0017 (formules) ; spec §4.3, §6, §15 (M2) ; `brew-import.md`
 
@@ -156,7 +156,7 @@ pré-ébullition exact au centilitre.
 | 2 | Modèle d'IBU avant les relevés | Utilisé, marqué « non calibrée » |
 | 3 | Houblon en premier moût | Comme une ébullition de durée totale, sans majoration |
 
-## Précisions d'implémentation (2026-12-13, à valider)
+## Précisions d'implémentation (validées le 2026-12-19)
 
 | Point | Choix |
 |---|---|
