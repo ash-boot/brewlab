@@ -531,13 +531,14 @@ Erreurs `application/problem+json` (RFC 9457) avec un `code` stable.
 
 | Ressource | Routes |
 |---|---|
+| Santé | `GET /healthz` (hors `/api/v1`, sans authentification) |
 | Session | `POST /auth/login`, `POST /auth/logout`, `GET /me` ; OIDC ajoutera `GET /auth/oidc/{login,callback}` |
 | Jetons personnels (ADR-0018) | `GET/POST /tokens`, `DELETE /tokens/{id}` : session seulement |
 | Imports | `POST /imports`, `GET /imports/{id}`, `POST /imports/{id}/commit` |
 | Recettes | `GET/POST /recipes`, `GET /recipes/{id}`, `POST /recipes/{id}/versions` (draft), `GET/PUT /recipe-versions/{id}` (PUT : draft seulement), `POST /recipe-versions/{id}/publish`, `GET /recipe-versions/{id}/raw` |
 | Catalogue | `GET/POST /ingredients`, `PUT /ingredients/{id}`, `POST /ingredients/import` |
 | Équipement, cuves, eau | `GET/POST/PUT /equipment-profiles`, `GET/POST/PUT /vessels`, `GET/POST/PUT /water-profiles` |
-| Lots | `GET /batches?status=&recipe=`, `POST /batches`, `GET/PATCH /batches/{id}`, `DELETE /batches/{id}` (`planned` seulement, sinon `409`), `POST /batches/{id}/transitions` |
+| Lots | `GET /batches?status=&recipe=`, `POST /batches`, `GET/PATCH /batches/{id}` (`PATCH` : nom et profil d'équipement, `planned` seulement), `DELETE /batches/{id}` (`planned` seulement, sinon `409`), `POST /batches/{id}/transitions` |
 | Plan | `GET /batches/{id}/steps`, `POST /steps/{id}/events`, `PATCH /steps/{id}/actuals` |
 | Mesures, notes, événements | `GET/POST /batches/{id}/{measurements,notes,events}`, `DELETE /measurements/{id}` (logique) |
 | Fermentation | `GET/PUT /batches/{id}/fermentation-plan`, `POST …/fermentation-plan/{start,confirm,stop}` |
