@@ -100,7 +100,7 @@ Les quantités réellement ajoutées vont dans `actual` (I13).
 | Étape | Genre | Cible |
 |---|---|---|
 | Hopstand | `Hopstand` | Durée la plus longue ; température commune, sinon aucune |
-| ↳ Un houblon ou divers par ligne, du plus long au plus court | `Addition` | Ingrédient, quantité, durée, température ou `HopstandTempMissing` |
+| ↳ Un houblon ou divers par ligne, du plus long au plus court | `Addition` | Ingrédient, quantité, durée (aussi dans `before_end`, pour l'[ordonnanceur](ordonnanceur.md)), température ou `HopstandTempMissing` |
 
 ### Post-ébullition
 
