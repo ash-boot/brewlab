@@ -4,7 +4,7 @@ expression: "preview(&[NEIPA, NEIPA_JSON])"
 ---
 [
   {
-    "parser_version": "1",
+    "parser_version": "2",
     "sha256": "247ef45d7140f1b0ae3dc0d38d137772a1d0d87ae75e19c7a06e864c765d4362",
     "sha256_complement": "342178de2d50f858d0b38c2b3e650ee00f9f53ff59de495f7aead8d7c9b18b5d",
     "name": "Neipa superdelic",
@@ -348,12 +348,6 @@ expression: "preview(&[NEIPA, NEIPA_JSON])"
       },
       {
         "kind": "ignored_field",
-        "path": "BOIL_SIZE",
-        "count": 1,
-        "sample": "26.96"
-      },
-      {
-        "kind": "ignored_field",
         "path": "EQUIPMENT/BATCH_SIZE",
         "count": 1,
         "sample": "22"
@@ -597,6 +591,48 @@ expression: "preview(&[NEIPA, NEIPA_JSON])"
         "path": "YEASTS/YEAST/VERSION",
         "count": 1,
         "sample": "1"
+      }
+    ],
+    "calculated": {
+      "og": 1.0667202619045455,
+      "fg": 1.0120096471428182,
+      "abv": 7.180768187476713,
+      "color": 8.390802789510229,
+      "ibu": {
+        "value": 6.270943078809719,
+        "calibration": "uncalibrated"
+      },
+      "pre_boil_volume": 26.958333333333336,
+      "sparge_volume": {
+        "error": "calc.missing",
+        "quantity": "grain_absorption"
+      },
+      "strike_temp": 70.62603773584905
+    },
+    "gaps": [
+      {
+        "target": "og",
+        "declared": 1.067,
+        "calculated": 1.0667202619045455,
+        "significant": false
+      },
+      {
+        "target": "fg",
+        "declared": 1.012,
+        "calculated": 1.0120096471428182,
+        "significant": false
+      },
+      {
+        "target": "ibu",
+        "declared": 6.6,
+        "calculated": 6.270943078809719,
+        "significant": false
+      },
+      {
+        "target": "color",
+        "declared": 8.471,
+        "calculated": 8.390802789510229,
+        "significant": false
       }
     ]
   }

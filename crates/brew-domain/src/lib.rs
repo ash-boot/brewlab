@@ -4,9 +4,10 @@
 //! Aucune fonction ne lit l'horloge, la base ou le réseau : l'instant courant et ce que sait
 //! le serveur sont toujours passés en paramètre.
 //!
-//! Note de conception : `docs/design/brew-domain-lot.md`.
+//! Notes de conception : `docs/design/brew-domain-lot.md`, `docs/design/brew-domain-calc.md`.
 
 pub mod batch;
+pub mod calc;
 pub mod ids;
 pub mod model;
 pub mod steps;

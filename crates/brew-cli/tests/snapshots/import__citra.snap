@@ -4,7 +4,7 @@ expression: "preview(&[CITRA])"
 ---
 [
   {
-    "parser_version": "1",
+    "parser_version": "2",
     "sha256": "1b3406000f6d13cf4ade1c4caa53ce13a76a1e7e6174f70dad42a9327c77c774",
     "sha256_complement": null,
     "name": "Citra IPA",
@@ -19,7 +19,12 @@ expression: "preview(&[CITRA])"
       "color": 11.0,
       "efficiency": 72.0
     },
-    "source_equipment": null,
+    "source_equipment": {
+      "boil_volume": 25.0,
+      "trub_loss": null,
+      "dead_space": null,
+      "evaporation": null
+    },
     "content": {
       "schema": 1,
       "batch_volume": 20.0,
@@ -161,12 +166,6 @@ expression: "preview(&[CITRA])"
         "path": "AGE_TEMP",
         "count": 1,
         "sample": "18.0"
-      },
-      {
-        "kind": "ignored_field",
-        "path": "BOIL_SIZE",
-        "count": 1,
-        "sample": "25.0"
       },
       {
         "kind": "ignored_field",
@@ -323,6 +322,51 @@ expression: "preview(&[CITRA])"
         "path": "YEASTS/YEAST/PRODUCT_ID",
         "count": 1,
         "sample": "M44"
+      }
+    ],
+    "calculated": {
+      "og": 1.0615530916,
+      "fg": 1.016619334732,
+      "abv": 5.897555588924992,
+      "color": 10.735039447052593,
+      "ibu": {
+        "value": 65.41339468525969,
+        "calibration": "uncalibrated"
+      },
+      "pre_boil_volume": {
+        "error": "calc.missing",
+        "quantity": "evaporation"
+      },
+      "sparge_volume": {
+        "error": "calc.missing",
+        "quantity": "evaporation"
+      },
+      "strike_temp": 73.544
+    },
+    "gaps": [
+      {
+        "target": "og",
+        "declared": 1.06,
+        "calculated": 1.0615530916,
+        "significant": false
+      },
+      {
+        "target": "fg",
+        "declared": 1.015,
+        "calculated": 1.016619334732,
+        "significant": false
+      },
+      {
+        "target": "ibu",
+        "declared": 74.0,
+        "calculated": 65.41339468525969,
+        "significant": false
+      },
+      {
+        "target": "color",
+        "declared": 11.0,
+        "calculated": 10.735039447052593,
+        "significant": false
       }
     ]
   }

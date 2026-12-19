@@ -1,6 +1,6 @@
 # `brew-import` : lecture des recettes — note de conception
 
-- **Statut** : Validée (2026-12-13) ; précisions d'implémentation en fin de note, à valider
+- **Statut** : Validée (2026-12-13), précisions d'implémentation comprises
 - **Jalon** : M2
 - **Références** : spec §4.1, §5.1, §15 (M2) ; ADR-0014, ADR-0016, ADR-0017
 
@@ -180,7 +180,7 @@ comparer l'empreinte **et** le nom normalisé.
 | 3 | `AGE` et `AGE_TEMP` (Citra : 30 jours à 18 °C) | Garde après embouteillage : pas une étape de fermentation. Avertissement `IgnoredField` ; spec §5.1 corrigée |
 | 4 | Couleur déclarée sans unité (Citra : 11) | Unité des `DISPLAY_COLOR` du fichier, sinon SRM, avec avertissement. Le calcul donne 10,7 EBC pour Citra |
 
-## Précisions d'implémentation (2026-12-13, à valider)
+## Précisions d'implémentation (validées le 2026-12-13)
 
 | Point | Choix |
 |---|---|

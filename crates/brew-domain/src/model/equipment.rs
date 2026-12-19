@@ -18,7 +18,15 @@ pub struct EquipmentProfile {
     pub trub_loss: Liters,
     pub dead_space: Liters,
     pub grain_absorption: LitersPerKg,
+    /// Contraction du moût entre l'ébullition et 20 °C.
+    #[serde(default = "default_cooling_shrinkage")]
+    pub cooling_shrinkage: Percent,
     pub mash_tun_mass: Kilograms,
     /// Capacité thermique massique de la cuve d'empâtage.
     pub mash_tun_specific_heat: JoulesPerKgKelvin,
+}
+
+/// 4 % : valeur retrouvée sur les exports Brewfather (ADR-0017).
+pub fn default_cooling_shrinkage() -> Percent {
+    Percent::new(4.0).expect("4 % est un pourcentage valide")
 }

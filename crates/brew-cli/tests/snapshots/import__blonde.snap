@@ -4,7 +4,7 @@ expression: "preview(&[BLONDE])"
 ---
 [
   {
-    "parser_version": "1",
+    "parser_version": "2",
     "sha256": "fdb5e639fb2c55b3bc50ceba7802d4064980d96e6fbc1895e2c1f31a219220b5",
     "sha256_complement": null,
     "name": "Sample Blonde Ale",
@@ -216,12 +216,6 @@ expression: "preview(&[BLONDE])"
         "path": "BF_FERMENTATION_PROFILE_NAME",
         "count": 1,
         "sample": "Ale"
-      },
-      {
-        "kind": "ignored_field",
-        "path": "BOIL_SIZE",
-        "count": 1,
-        "sample": "29.5"
       },
       {
         "kind": "ignored_field",
@@ -474,6 +468,48 @@ expression: "preview(&[BLONDE])"
         "path": "YEASTS/YEAST/VERSION",
         "count": 1,
         "sample": "1"
+      }
+    ],
+    "calculated": {
+      "og": 1.0436323453683478,
+      "fg": 1.008290145619986,
+      "abv": 4.638663716972491,
+      "color": 8.436572035673494,
+      "ibu": {
+        "value": 20.031644733160174,
+        "calibration": "uncalibrated"
+      },
+      "pre_boil_volume": 29.5,
+      "sparge_volume": {
+        "error": "calc.missing",
+        "quantity": "grain_absorption"
+      },
+      "strike_temp": 70.34832402234636
+    },
+    "gaps": [
+      {
+        "target": "og",
+        "declared": 1.044,
+        "calculated": 1.0436323453683478,
+        "significant": false
+      },
+      {
+        "target": "fg",
+        "declared": 1.008,
+        "calculated": 1.008290145619986,
+        "significant": false
+      },
+      {
+        "target": "ibu",
+        "declared": 20.4,
+        "calculated": 20.031644733160174,
+        "significant": false
+      },
+      {
+        "target": "color",
+        "declared": 8.471,
+        "calculated": 8.436572035673494,
+        "significant": false
       }
     ]
   }

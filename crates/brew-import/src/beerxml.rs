@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use brew_core::{Days, Ebc, LitersPerHour, Percent, Srm};
+use brew_core::{Days, Ebc, Liters, LitersPerHour, Percent, Srm};
 use brew_domain::model::import::{ImportWarning, normalize_name};
 use brew_domain::model::recipe::{
     CONTENT_SCHEMA, DeclaredTargets, DryHopTiming, FermentableLine, FermentationStep, HopLine,
@@ -75,7 +75,7 @@ fn recipe(r: &Elem<'_, '_>) -> Result<ParsedRecipe, ImportError> {
         notes: r.text("NOTES"),
     };
     let declared = declared(r, &mut warnings)?;
-    let source_equipment = r.child("EQUIPMENT").map(|e| equipment(&e)).transpose()?;
+    let source_equipment = equipment(r)?;
     let style = r.child("STYLE").and_then(|s| s.text("NAME"));
     warnings.extend(r.ignored());
 
@@ -371,8 +371,18 @@ fn fermentation(r: &Elem<'_, '_>) -> Result<Vec<FermentationStep>, ImportError> 
     Ok(steps)
 }
 
-fn equipment(e: &Elem<'_, '_>) -> Result<SourceEquipment, ImportError> {
-    let boil_volume: Option<brew_core::Liters> = e.unit("BOIL_SIZE", LITERS)?;
+/// Bloc `EQUIPMENT`, ou à défaut le seul volume avant ébullition de la recette.
+fn equipment(r: &Elem<'_, '_>) -> Result<Option<SourceEquipment>, ImportError> {
+    let recipe_boil_volume: Option<Liters> = r.unit("BOIL_SIZE", LITERS)?;
+    let Some(e) = r.child("EQUIPMENT") else {
+        return Ok(recipe_boil_volume.map(|v| SourceEquipment {
+            boil_volume: Some(v),
+            trub_loss: None,
+            dead_space: None,
+            evaporation: None,
+        }));
+    };
+    let boil_volume = e.unit("BOIL_SIZE", LITERS)?.or(recipe_boil_volume);
     // `EVAP_RATE` : % du volume avant ébullition, par heure.
     let evaporation: Option<LitersPerHour> = match (boil_volume, e.peek("EVAP_RATE")) {
         (Some(v), Some(_)) => e
@@ -381,10 +391,10 @@ fn equipment(e: &Elem<'_, '_>) -> Result<SourceEquipment, ImportError> {
             .transpose()?,
         _ => None,
     };
-    Ok(SourceEquipment {
+    Ok(Some(SourceEquipment {
         boil_volume,
         trub_loss: e.unit("TRUB_CHILLER_LOSS", LITERS)?,
         dead_space: e.unit("LAUTER_DEADSPACE", LITERS)?,
         evaporation,
-    })
+    }))
 }
